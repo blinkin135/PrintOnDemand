@@ -70,5 +70,36 @@ The benchmark is Creative Crayons Workshop: personalized, 36 x 72 in, thin 20 lb
 ## Rules that shaped the design
 
 - **Etsy and AI (October 22, 2026).** Seller guides report that listings made by bots with no human involvement are banned, AI use must be disclosed, and most listings need one unedited photo of the real item. Guides disagree on whether print-on-demand mockups satisfy the photo rule. Prodigi quotes Etsy as allowing stock mockups authorized by the production partner ([article](https://www.prodigi.com/blog/new-etsy-ai-rules/)). Etsy's own page could not be opened from here, so read [Etsy's policy](https://www.etsy.com/legal/creativity) before launch. ([Gelato](https://www.gelato.com/blog/etsy-ai-policy), [Printkk](https://www.printkk.com/blog/articles/etsy-ai-policy))
-- **Children's products.** In the US, products designed mainly for children 12 and under need third-party testing and a certificate ([CPSC](https://www.cpsc.gov/Business--Manufacturing/Business-Education/Childrens-Products)). The designs and copy are for mixed-age groups, but wording alone doesn't decide it. This isn't legal advice.
+- **Children's products.** In the US, products designed mainly for children 12 and under need third-party testing and a certificate ([CPSC](https://www.cpsc.gov/Business--Manufacturing/Business-Education/Childrens-Products)). See "Children's product rules" below.
 - **Trademark.** The review found THE COLORING TABLE registered for coloring tablecloths, so keep that phrase out of titles and tags.
+
+## Selling on Amazon (checked December 27, 2026)
+
+**Possible, but not worth it for the print-on-demand paper roll.** Amazon already has dozens of paper coloring tablecloths in the same 30 x 72 in size. Ours costs $23.96 to print and ship.
+
+| Seen in Amazon search | Price | Amazon's "bought in past month" |
+|---|---|---|
+| Christmas, 30 x 72 (B0DCK7JM5C) | $9.98 | 10K+ |
+| Christmas (B0CC98QTGT) | $6.97 | 10K+ |
+| Winter, 30 x 72 (B0D9Q53295) | $9.99 | 1K+ |
+| Valentine's, 72 x 30 (B0FRRPWNW6) | $7.99 | not shown |
+| Dinosaur, 30 x 72 (B0FR84H4YK) | $8.99 | not shown |
+| Mandala, adults and kids (B0CBM9PY1L) | $8.99 | 50+ |
+| Personalized (B0BB16C39C, B0C9JXHGMF) | $36.99, $49.99 | not shown |
+
+Demand is strong and seasonal, but the going price is $5-10. Only personalized ones sell near our price.
+
+- To connect Printify, guides say you need a Professional seller account (about $39.99 a month) and a barcode (GTIN) exemption for each category ([podvector](https://podvector.ai/articles/printify/integrations/connect-printify-to-amazon-setup-guide-for-pod-sellers), [Pod Made Easy](https://www.podmadeeasy.com/blog/amazon-print-on-demand)). It covers Amazon US and US print providers only, and the catalog marks products that aren't eligible ([Printify](https://help.printify.com/hc/en-us/articles/30894809786769-Which-products-are-suitable-for-Amazon-US)). We haven't confirmed that wrapping paper is.
+- Since July 2026, realistic AI-generated people in listing images reportedly need a disclosure tag ([Goat Consulting](https://www.goatconsulting.com/amazon-policy/amazon-ai-generated-images)). Our mockups have no people.
+
+### What could compete there
+
+A bulk print run. Alibaba search listings show printed coloring paper tablecloths at roughly $0.25-0.70 each with minimums of 500-3,000 ([Alibaba](https://www.alibaba.com/showroom/giant-coloring-posters.html)). Those are advertised prices: size, paper, freight, duty and Amazon's warehouse fees aren't included, so get real quotes first.
+
+## Children's product rules
+
+The dinosaur, animal and simple holiday designs will probably count as children's products, because the art appeals to young children, whatever the listing says ([16 CFR 1200.2](https://www.law.cornell.edu/cfr/text/16/1200.2)). Paper and CMYK inks are exempt from third-party lead testing ([Federal Register](https://www.federalregister.gov/documents/2009/08/26/E9-20589/childrens-products-containing-lead-determinations-regarding-lead-content-limits-on-certain-materials)), but CPSC says a Children's Product Certificate is still needed ([CPSC](https://www.cpsc.gov/FAQ/Total-Lead-Content)). Ask Printify which inks SwiftPOD uses, and ask CPSC's small business office what applies, including tracking labels. The two adult designs avoid most of this. This isn't legal advice.
+
+## Website
+
+Shopify fits best: one is already linked in Printify, so paid orders print and ship without manual work. Basic is about $39 a month, or $29 billed yearly, plus 2.9% + 30 cents a sale ([NerdWallet](https://www.nerdwallet.com/article/small-business/shopify-pricing)). At $34.99 the small roll makes about $9.70 before the plan fee, so roughly five sales a month cover it.

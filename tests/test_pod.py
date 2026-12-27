@@ -34,7 +34,15 @@ class Listing(unittest.TestCase):
         self.assertNotIn("{details}", self.good["description"])
 
     def test_paper_listing_passes(self):
-        self.assertEqual(checks.check_listing(cli.listing_for("family-reunion", "paper")), [])
+        for d in (cli.ROOT / "designs").iterdir():
+            if (d / "scene-a.svg").exists():
+                self.assertEqual(checks.check_listing(cli.listing_for(d.name, "paper")), [], d.name)
+
+    def test_only_titled_designs_take_a_name(self):
+        folder = cli.ROOT / "designs" / "party-animals"
+        ET.fromstring(compose.compose_runner(cli.load("party-animals", "design.json"), folder))
+        with self.assertRaises(ValueError):
+            compose.compose_runner(cli.load("party-animals", "design.json"), folder, "Smith")
 
     def test_bad_copy_is_caught(self):
         for bad in ["Non-toxic fun", "waterproof", "for kids", "Disney style", "Washable and reusable", "handmade"]:

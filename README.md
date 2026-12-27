@@ -18,6 +18,10 @@ Leave the theme out and it will research three ideas for you.
 | compliance-reviewer | Checks trademarks, claims and Etsy rules |
 | shop-analyst | Reviews sales and suggests what's next |
 
+## Designs
+
+Seven simple ones (party animals, Valentine's, Easter, Halloween, Thanksgiving, Christmas, New Year's) and two detailed ones for adults (botanical and mandala, folk art Christmas). `family-reunion` and `family-gathering` are the earlier versions, kept for their layouts. Mockups are in `docs/mockups/` and the website preview is in `site/`.
+
 ## Commands
 
 | Command | What it does |
@@ -35,6 +39,6 @@ The default product is the matte paper roll (30 x 72 and 30 x 180 in). Add `--pr
 
 Setup: `pip install -r requirements.txt`. Outside a Claude cloud session, set `PRINTIFY_API_TOKEN`. Stores, fees and margin are in `config.json`. `live` is empty until the new Etsy shop is connected in Printify.
 
-Not automated yet: putting a buyer's name on an order. Run `render --name` and swap the image on that order by hand.
+The current designs aren't personalized. Only a design with a `title` gets a name strip.
 
 See [the research](docs/research.md) and [the launch checklist](docs/launch-checklist.md).

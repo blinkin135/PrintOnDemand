@@ -141,13 +141,17 @@ def compose(design, width_in, height_in, family_name=None):
 
 
 def compose_runner(design, folder, family_name=None):
-    """One 36-inch repeat of a paper roll: a scene facing each long side, names down the middle.
+    """One 36-inch repeat of a paper roll: a scene facing each long side.
 
     Rolls repeat the same print every 36 inches, so each scene sits in a border that makes
-    the repeat look planned, and the ends of the center strip meet at a small ornament.
+    the repeat look planned. A design with a "title" also gets a name strip down the middle.
     """
     length, width = 36.0, 30.25
-    edge, end, ph = .6, .4, 12.9  # the roll's width can vary by half an inch
+    edge, end, gap = .5, .4, .3  # the roll's width can vary by half an inch
+    ph = (width - 2 * edge - gap) / 2
+    named = "title" in design  # only personalized designs give up space for a name strip
+    if named:
+        edge, ph = .6, 12.9
     pw = length - 2 * end
     out = []
     for i, name in enumerate(design["scenes"]):
@@ -159,13 +163,16 @@ def compose_runner(design, folder, family_name=None):
                  f'<rect x="{end}" y="{width - edge - ph}" width="{pw}" height="{ph}" fill="none" '
                  f'stroke="#000" stroke-width="{LINE}"/>')
         out.append(panel if i == 0 else f'<g transform="rotate(180 {length/2} {width/2})">{panel}</g>')
-    title = (design["personalized_title"].format(name=family_name) if family_name else design["title"])
-    lane = _text(title, length / 4, width / 2, 14, 2.0)
-    out.append(lane + f'<g transform="rotate(180 {length/2} {width/2})">{lane}</g>')
-    fill = design["fillers"]
-    out.append(_place(fill[0], length / 2, width / 2, 2.0, 0))
-    for x in (0, length):  # half on each end, so it joins up where the print repeats
-        out.append(_place(fill[1], x, width / 2, 2.0, 90))
+    if family_name and not named:
+        raise ValueError("This design has no name strip")
+    if named:
+        title = (design["personalized_title"].format(name=family_name) if family_name else design["title"])
+        lane = _text(title, length / 4, width / 2, 14, 2.0)
+        out.append(lane + f'<g transform="rotate(180 {length/2} {width/2})">{lane}</g>')
+        fill = design["fillers"]
+        out.append(_place(fill[0], length / 2, width / 2, 2.0, 0))
+        for x in (0, length):  # half on each end, so it joins up where the print repeats
+            out.append(_place(fill[1], x, width / 2, 2.0, 90))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {length}" width="{width}" '
             f'height="{length}"><rect width="{width}" height="{length}" fill="#fff"/>'
             f'<g transform="translate({width} 0) rotate(90)" stroke-width="{LINE}" fill="#fff" stroke="#000" '

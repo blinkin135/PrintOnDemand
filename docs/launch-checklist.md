@@ -5,6 +5,7 @@ These steps need a person.
 ## Before approving a paper design
 
 - [ ] Order the 30 x 72 in matte roll from the draft in Printify.
+- [ ] For the simple designs that appeal to young children, sort out the children's product certificate first (see `docs/research.md`).
 - [ ] Color it with crayons, colored pencils and washable markers. Is crayon color strong, or does the wax slide? Do markers soak through?
 - [ ] Measure the width, and check that it lies flat after a few minutes.
 - [ ] Look at faces, hands and edges in the print.
@@ -20,6 +21,7 @@ In the Etsy listing:
 
 - [ ] Say the item was designed by you with AI help, wherever Etsy asks how it was made.
 - [ ] Check that Printify's print provider is listed as your production partner.
+- [ ] Label the Higgsfield pictures in `docs/mockups/` as mockups. Their coloring is simulated and small details differ from the print.
 - [ ] Replace or add to the mockups with your own photos.
 - [ ] Set US shipping to free, because it is already in the price. Start with the US only, since shipping elsewhere costs more.
 - [ ] Read the listing once as a buyer would.
