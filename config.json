@@ -1,7 +1,7 @@
 {
   "shops": {
     "staging": 21628091,
-    "live": 5916177
+    "live": null
   },
   "default_product": "polyester",
   "products": {

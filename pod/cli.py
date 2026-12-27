@@ -64,6 +64,27 @@ def cmd_render(a):
             print(f"{path.relative_to(ROOT)}  {job[2]}x{job[3]}  {path.stat().st_size / 1e6:.1f} MB")
 
 
+def cmd_art(a):
+    """Clean up a generated drawing and make a paper-size print file from it."""
+    from . import trace
+    w, h = a.width, a.height
+    svg = ROOT / "designs" / a.slug / "art.svg"
+    svg.parent.mkdir(parents=True, exist_ok=True)
+    info = trace.trace(a.image, svg)
+    iw, ih = info["size"]
+    if abs(iw / ih - w / h) > .02 * w / h:
+        sys.exit(f"The drawing is {iw}x{ih}, which doesn't match {w:g} x {h:g} inches. Generate it in that shape.")
+    if info["gray"] > .08:
+        print("Warning: lots of gray in this drawing. Check for shading that tracing has thrown away.")
+    text = svg.read_text()
+    out = ROOT / "build" / a.slug / f"paper-{w:g}x{h:g}.png"
+    jobs = [(text, out, round(w * 150), round(h * 150)),
+            (text, out.with_name(out.stem + "-preview.png"), round(w * 25), round(h * 25))]
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        for path, job in zip(pool.map(compose.render, *zip(*jobs)), jobs):
+            print(f"{path.relative_to(ROOT)}  {job[2]}x{job[3]}  {path.stat().st_size / 1e6:.1f} MB")
+
+
 def run_check(slug, product):
     return checks.check_listing(listing_for(slug, product), state_of(slug, product).get("wash_tested", False))
 
@@ -141,6 +162,8 @@ def cmd_publish(a):
         problems.append("the owner has not approved it")
     if state.get("published"):
         problems.append("already published")
+    if not CONFIG["shops"]["live"]:
+        problems.append("no live shop is set: connect the new Etsy shop in Printify, then put its id in config.json")
     if a.confirm != a.slug:
         problems.append(f"repeat the design name: --confirm {a.slug}")
     if problems:
@@ -159,6 +182,9 @@ def cmd_publish(a):
 def cmd_sales(a):
     ids = {s["live_product_id"]: f"{d.name} ({p})" for d in (ROOT / "designs").iterdir() if d.is_dir()
            for p, s in load(d.name, "state.json", {}).items() if s.get("live_product_id")}
+    if not ids:
+        print("Nothing is published yet.")
+        return
     count, page = {n: 0 for n in ids.values()}, 1
     while True:
         r = printify.call("GET", f"shops/{CONFIG['shops']['live']}/orders.json?page={page}&limit=10")
@@ -169,7 +195,7 @@ def cmd_sales(a):
         if page >= r.get("last_page", 1):
             break
         page += 1
-    print("\n".join(f"{n}: {c} sold" for n, c in count.items()) or "Nothing is published yet.")
+    print("\n".join(f"{n}: {c} sold" for n, c in count.items()))
 
 
 def main():
@@ -190,6 +216,12 @@ def main():
             s.add_argument("--wash-ok", action="store_true")
         if name == "publish":
             s.add_argument("--confirm", default="")
+    s = sub.add_parser("art", help="turn a generated line drawing into a paper print file")
+    s.set_defaults(fn=cmd_art)
+    s.add_argument("slug")
+    s.add_argument("image")
+    s.add_argument("--width", type=float, default=60)
+    s.add_argument("--height", type=float, default=40)
     a = p.parse_args()
     try:
         a.fn(a)

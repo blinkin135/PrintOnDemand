@@ -23,6 +23,7 @@ Leave the theme out and it will research three ideas for you.
 | Command | What it does |
 |---|---|
 | `python3 -m pod render <slug>` | Makes print files and previews in `build/`. `--name Smith` makes a family version |
+| `python3 -m pod art <slug> <image>` | Turns a Higgsfield drawing into a 60 x 40 in paper print file (needs `potrace`) |
 | `python3 -m pod check <slug>` | Checks the listing against the rules |
 | `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store |
 | `python3 -m pod status` | Shows where each design is |
@@ -32,7 +33,7 @@ Leave the theme out and it will research three ideas for you.
 
 The default fabric is polyester. Add `--product cotton` to use the other one.
 
-Setup: `pip install -r requirements.txt`. Outside a Claude cloud session, set `PRINTIFY_API_TOKEN`. Stores, fees and margin are in `config.json`.
+Setup: `pip install -r requirements.txt`. Outside a Claude cloud session, set `PRINTIFY_API_TOKEN`. Stores, fees and margin are in `config.json`. `live` is empty until the new Etsy shop is connected in Printify.
 
 Not automated yet: putting a buyer's name on an order. Run `render --name` and swap the image on that order by hand.
 

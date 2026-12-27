@@ -152,5 +152,10 @@ def render(svg, path, width_px, height_px):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     # 16 grays keep the edges smooth and the upload small
-    img.quantize(16).save(path, optimize=True, dpi=(150, 150))
+    # with white staying exactly white: any tint would print as a gray background.
+    small = img.point([(v + 8) // 17 for v in range(256)])
+    out = Image.new("P", img.size)
+    out.putpalette([i * 17 for i in range(16) for _ in range(3)])
+    out.paste(small)
+    out.save(path, optimize=True, bits=4, dpi=(150, 150))
     return path

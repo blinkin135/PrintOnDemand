@@ -1,8 +1,11 @@
 import argparse
-import re
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from unittest import mock
+
+from PIL import Image
 
 from pod import checks, cli, compose, pricing
 
@@ -54,6 +57,14 @@ class Artwork(unittest.TestCase):
                 self.assertEqual(svg, compose.compose(DESIGN, s["width_in"], s["height_in"]))
                 self.assertAlmostEqual(s["width_px"] / s["width_in"], s["height_px"] / s["height_in"], delta=3)
 
+    def test_print_background_is_pure_white(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = compose.render(compose.compose(DESIGN, 58, 58), Path(d) / "x.png", 580, 580)
+            with Image.open(path) as im:
+                low, high = im.convert("L").getextrema()
+                self.assertEqual((im.convert("L").getpixel((1, 1)), high), (255, 255))
+                self.assertLess(low, 20)
+
     def test_name_is_escaped_and_unknown_letters_refused(self):
         self.assertIn("O&apos;Neil &amp; Co".replace("&apos;", "'"), compose.compose(DESIGN, 58, 58, "O'Neil & Co"))
         with self.assertRaises(ValueError):
@@ -65,10 +76,11 @@ class Artwork(unittest.TestCase):
 
 
 class PublishGate(unittest.TestCase):
-    def publish(self, state, confirm="family-gathering"):
+    def publish(self, state, confirm="family-gathering", shop=1):
         a = argparse.Namespace(slug="family-gathering", product="cotton", confirm=confirm)
         with mock.patch.object(cli, "state_of", return_value=state), \
                 mock.patch.object(cli, "save_state"), \
+                mock.patch.dict(cli.CONFIG["shops"], live=shop), \
                 mock.patch.object(cli.printify, "call", return_value={}) as call:
             try:
                 cli.cmd_publish(a)
@@ -81,6 +93,7 @@ class PublishGate(unittest.TestCase):
         self.assertFalse(self.publish({"live_product_id": "x"}))
         self.assertFalse(self.publish(ok, confirm=""))
         self.assertFalse(self.publish(ok | {"published": "2026-01-01"}))
+        self.assertFalse(self.publish(ok, shop=None))
         self.assertTrue(self.publish(ok))
 
 
