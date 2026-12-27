@@ -42,4 +42,4 @@ Setup: `pip install -r requirements.txt`. Outside a Claude cloud session, set `P
 
 The current designs aren't personalized. Only a design with a `title` gets a name strip.
 
-See [the research](docs/research.md) and [the launch checklist](docs/launch-checklist.md).
+See [the research](docs/research.md), [the bulk printing quote request](docs/bulk-quote-request.md) and [the launch checklist](docs/launch-checklist.md).
