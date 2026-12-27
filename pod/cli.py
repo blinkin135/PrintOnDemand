@@ -132,6 +132,25 @@ def update_art(slug, product_name, product_id, shop_id):
         sys.exit(f"Printify didn't keep the art in {product_id}. Don't use this draft until it's fixed.")
 
 
+def offer_economy(product_id, shop_id):
+    """Let US buyers choose cheaper, slower shipping next to Standard. Returns False if the product can't."""
+    path = f"shops/{shop_id}/products/{product_id}.json"
+    before = printify.call("GET", path)
+    if not before.get("is_economy_shipping_eligible"):
+        return False
+    printify.call("PUT", path, {"is_economy_shipping_enabled": True})
+    after = printify.call("GET", path)
+    if not after.get("is_economy_shipping_enabled"):
+        sys.exit(f"Printify didn't turn on Economy shipping for {product_id}.")
+
+    def rest(p):
+        return ([(v["id"], v["price"], v["is_enabled"]) for v in p["variants"]],
+                [[i["id"] for h in a["placeholders"] for i in h["images"]] for a in p["print_areas"]])
+    if rest(before) != rest(after):
+        sys.exit(f"Turning on Economy changed the art or prices in {product_id}. Check it before using it.")
+    return True
+
+
 def create(slug, product_name, shop_id):
     """Create an unpublished product, then price it from the real cost Printify returns."""
     spec = CONFIG["products"][product_name]
@@ -158,6 +177,8 @@ def create(slug, product_name, shop_id):
     printify.call("PUT", f"shops/{shop_id}/products/{product['id']}.json", {"variants": [
         {"id": v["id"], "price": prices.get(v["id"], v["price"]), "is_enabled": v["id"] in prices}
         for v in product["variants"]]})
+    if offer_economy(product["id"], shop_id):
+        print("Economy shipping is offered as well as Standard. Prices still cover Standard.")
     return product["id"], {str(v): {"cost": costs[v], "shipping": ship[v], "price": prices[v]} for v in prices}
 
 
@@ -166,6 +187,12 @@ def cmd_draft(a):
     if problems:
         sys.exit("Listing fails the rules:\n" + "\n".join(problems))
     state = state_of(a.slug, a.product)
+    if a.economy:
+        if not state.get("draft_product_id") or state.get("published"):
+            sys.exit("--economy only changes an existing draft that isn't published.")
+        ok = offer_economy(state["draft_product_id"], CONFIG["shops"]["staging"])
+        print("Economy shipping is on as an option." if ok else "This product can't use Economy shipping.")
+        return
     if old := state.get("draft_product_id"):
         if not a.update_art:
             sys.exit(f"Draft {old} already exists. Add --update-art to put the current art in it.")
@@ -256,6 +283,7 @@ def main():
             s.add_argument("--preview", action="store_true", help="small images only")
         if name == "draft":
             s.add_argument("--update-art", action="store_true", help="replace the art in an existing draft")
+            s.add_argument("--economy", action="store_true", help="offer Economy shipping on an existing draft")
         if name == "approve":
             s.add_argument("--sample-ok", action="store_true")
             s.add_argument("--wash-ok", action="store_true")

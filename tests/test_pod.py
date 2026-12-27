@@ -121,6 +121,22 @@ class Artwork(unittest.TestCase):
                          [0, 180, 270, 90])
 
 
+class Economy(unittest.TestCase):
+    def run_with(self, **changes):
+        base = {"is_economy_shipping_eligible": True, "is_economy_shipping_enabled": False,
+                "variants": [{"id": 1, "price": 3499, "is_enabled": True}],
+                "print_areas": [{"placeholders": [{"images": [{"id": "a"}]}]}]}
+        after = base | {"is_economy_shipping_enabled": True} | changes
+        with mock.patch.object(cli.printify, "call", side_effect=[base, {}, after]):
+            return cli.offer_economy("x", 1)
+
+    def test_stops_if_the_setting_or_the_art_is_lost(self):
+        self.assertTrue(self.run_with())
+        for bad in ({"is_economy_shipping_enabled": False}, {"print_areas": [{"placeholders": [{"images": []}]}]}):
+            with self.assertRaises(SystemExit):
+                self.run_with(**bad)
+
+
 class PublishGate(unittest.TestCase):
     def publish(self, state, confirm="family-gathering", shop=1):
         a = argparse.Namespace(slug="family-gathering", product="cotton", confirm=confirm)

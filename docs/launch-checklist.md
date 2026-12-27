@@ -23,5 +23,6 @@ In the Etsy listing:
 - [ ] Check that Printify's print provider is listed as your production partner.
 - [ ] Label the Higgsfield pictures in `docs/mockups/` as mockups. Their coloring is simulated and small details differ from the print.
 - [ ] Replace or add to the mockups with your own photos.
-- [ ] Set US shipping to free, because it is already in the price. Start with the US only, since shipping elsewhere costs more.
+- [ ] Set US shipping: Economy free, and Standard about $5 extra, which is the difference in what Printify charges. If both are free, buyers will pick the faster one and you lose the $5. On Etsy, Printify's Economy shows as "Standard Shipping" and its Standard as "Standard Plus".
+- [ ] Start with the US only. Economy is US-only, and shipping elsewhere costs more.
 - [ ] Read the listing once as a buyer would.
