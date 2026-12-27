@@ -72,7 +72,7 @@ footer{background:#1c1a33;color:#fff;padding:36px 0;font-size:15px}footer p+p{ma
 <footer><div class="in"><p>Shop preview. Ordering isn't open yet.</p><p>Table photos are computer-made mockups with simulated coloring. The printed roll may look slightly different.</p></div></footer>
 <script>{
 // Paste each product's shop link here when the store opens. Empty means "Opening soon".
-const LINKS={'party-animals':'','valentines-day':'','easter-spring':'','halloween-friendly':'','thanksgiving-harvest':'','christmas-santa':'','new-year':'','botanical-mandala':'','christmas-folk-art':''};
+const LINKS={'hobby-night':'','mahjong-party':'','party-animals':'','valentines-day':'','easter-spring':'','halloween-friendly':'','thanksgiving-harvest':'','christmas-santa':'','new-year':'','botanical-mandala':'','christmas-folk-art':''};
 const card=([id,name,when,text])=>`<article class="card"><img src="img/${id}.jpg" alt="Mockup: ${name} coloring tablecloth on a table, partly colored in" loading="lazy"><h3>${name}</h3><p><span class="when">${when}</span> ${text}</p><div class="buy">${LINKS[id]?`<a href="${LINKS[id]}">Choose a size, from $34.99</a>`:'<span>From $34.99, opening soon</span>'}</div></article>`;
 g1.innerHTML=[
 ['party-animals','Party Animals and Dinosaurs','Any birthday.','A parade in party hats on one side, friendly dinosaurs on the other.'],
@@ -84,6 +84,8 @@ g1.innerHTML=[
 ['new-year',"New Year's Eve",'December 31.','Animals counting down to midnight, and fireworks over a little town. No year on it.']
 ].map(card).join('');
 g2.innerHTML=[
+['hobby-night','Hobby Night','Craft night, any month.','Yarn baskets, embroidery hoops and a sleeping cat, across from paint jars, clay pots, books and cake.'],
+['mahjong-party','Mahjong Party','Lunches and lessons.','Oversized tiles in bamboo and peonies, across from tea, snacks and small birds. For the lunch table, not a playing mat.'],
 ['botanical-mandala','Botanical and Mandala','Any evening.','A fox asleep among peonies and ferns, across from mandalas, paisley and a hummingbird.'],
 ['christmas-folk-art','Folk Art Christmas','December.','A stag in a patterned winter forest, across from candles, ornaments and a snow globe.']
 ].map(card).join('');

@@ -69,7 +69,7 @@ The benchmark is Creative Crayons Workshop: personalized, 36 x 72 in, thin 20 lb
 
 ### Economy shipping
 
-Prices use Printify's Standard US shipping, $13.49 (listed as 2-5 days). Its catalog also lists Economy at $8.49 (4-8 days), which adds $5 to each sale: $12.26 on the small roll and $15.27 on the long one ($7.01 and $7.92 on an Offsite Ads sale). Confirm that Economy can be chosen for Etsy and Shopify orders before relying on it. Printify also adds $0.40 to US orders through January 17, 2027 ([Printify](https://help.printify.com/hc/en-us/articles/40716992503697-Holiday-Season-Resources-for-Printify-Merchants)), which isn't in these figures.
+Prices use Printify's Standard US shipping, $13.49 (listed as 2-5 days). Its catalog also lists Economy at $8.49 (4-8 days), which adds $5 to each sale: $12.26 on the small roll and $15.27 on the long one ($7.01 and $7.92 on an Offsite Ads sale). Printify marks our roll as eligible, and Economy can be switched on per product for Etsy and Shopify ([Printify](https://help.printify.com/hc/en-us/articles/21722698289297-How-can-I-enable-Economy-Shipping)). It is off in the drafts. Orders that mix eligible and ineligible products may get stuck. Printify also adds $0.40 to US orders through January 17, 2027 ([Printify](https://help.printify.com/hc/en-us/articles/40716992503697-Holiday-Season-Resources-for-Printify-Merchants)), which isn't in these figures.
 
 ## Rules that shaped the design
 
@@ -176,6 +176,20 @@ About 100 of one design costs roughly $525 plus shipping. Sold at $19.99 on Etsy
 
 The dinosaur, animal and simple holiday designs will probably count as children's products, because the art appeals to young children, whatever the listing says ([16 CFR 1200.2](https://www.law.cornell.edu/cfr/text/16/1200.2)). Paper and CMYK inks are exempt from third-party lead testing ([Federal Register](https://www.federalregister.gov/documents/2009/08/26/E9-20589/childrens-products-containing-lead-determinations-regarding-lead-content-limits-on-certain-materials)), but CPSC says a Children's Product Certificate is still needed ([CPSC](https://www.cpsc.gov/FAQ/Total-Lead-Content)). Ask Printify which inks SwiftPOD uses, and ask CPSC's small business office what applies, including tracking labels. The two adult designs avoid most of this. This isn't legal advice.
 
-## Website
+## Website (updated December 27, 2026)
 
-Shopify fits best: one is already linked in Printify, so paid orders print and ship without manual work. Basic is about $39 a month, or $29 billed yearly, plus 2.9% + 30 cents a sale ([NerdWallet](https://www.nerdwallet.com/article/small-business/shopify-pricing)). At $34.99 the small roll makes about $9.70 before the plan fee, so roughly five sales a month cover it.
+**Start with a free Printify Pop-Up Store next to Etsy. Move to Shopify once sales are steady. Don't build a custom shop yet.**
+
+| Option | Monthly cost | Per sale | Work |
+|---|---|---|---|
+| **Printify Pop-Up Store** | $0 | Printify says no setup, listing, monthly or commission fees ([Printify](https://printify.com/pop-up-store/)). Two blogs claim 2% or 5%, so check a test order | Lowest. Printing costs come out of the customer's payment, and profit is paid on the 15th of the next month |
+| **Shopify Basic** | $39, or $29 billed yearly. Trial offers seen: 3 days free, then $1 a month for 3 months | 2.9% + 30 cents | Low. Better design, email, discounts and reports |
+| **Custom site** | Hosting is cheap | About 2.9% + 30 cents for card payments | Highest. Checkout, order forwarding, refunds, security and sales tax all need building and looking after |
+
+- At $34.99 the small roll makes about $9.70 through Shopify before the plan fee, so about five sales a month cover $39.
+- None of these brings visitors. Etsy has its own shoppers, so it is the better place to test.
+- With a Pop-Up Store or your own site, you are the seller of record and handle sales tax yourself ([Printify](https://help.printify.com/hc/en-us/articles/37390535647889-What-am-I-responsible-for-as-a-Pop-Up-Store-merchant)). Ask an accountant what applies in your state.
+- Not confirmed: that the wrapping paper roll can be sold in a Pop-Up Store.
+- `site/index.html` is a preview only and can't take orders. It can become the home page later.
+
+Shopify figures come from third-party guides ([Skai Lama](https://www.skailama.com/blog/shopify-pricing-plan), [NerdWallet](https://www.nerdwallet.com/article/small-business/shopify-pricing)).

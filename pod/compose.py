@@ -159,7 +159,7 @@ def compose_runner(design, folder, family_name=None):
         box = re.search(r'viewBox="0 0 (\d+) (\d+)"', text)
         body = text[text.index(">") + 1:text.rindex("</svg>")]
         return (f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {box[1]} {box[2]}" '
-                f'preserveAspectRatio="{fit}">{body}</svg>')
+                f'stroke="none" preserveAspectRatio="{fit}">{body}</svg>')
 
     if "tile" in design:
         out.append(art(design["tile"], 0, 0, length, width, "none"))
@@ -193,6 +193,10 @@ def render(svg, path, width_px, height_px):
     import resvg_py
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
+    # resvg rounds the SVG's own size to whole units, so 30.25 in would lose its last quarter inch.
+    # Stating the size in pixels avoids that.
+    svg = re.sub(r'(<svg [^>]*?) width="[^"]*" height="[^"]*"',
+                 rf'\1 width="{width_px}" height="{height_px}"', svg, count=1)
     data = bytes(resvg_py.svg_to_bytes(svg_string=svg, width=width_px, height=height_px,
                                        font_files=[str(FONT)], skip_system_fonts=True))
     img = Image.open(io.BytesIO(data)).convert("L")

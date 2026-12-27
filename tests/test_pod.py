@@ -104,6 +104,18 @@ class Artwork(unittest.TestCase):
         with self.assertRaises(ValueError):
             compose.compose(DESIGN, 58, 58, "\u5c71\u7530")
 
+    def test_roll_prints_full_width_with_clean_edges(self):
+        with tempfile.TemporaryDirectory() as d:
+            # A black bar on the last tenth of an inch of the far side, which used to be cut off
+            (Path(d) / "tile.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3600 3025" width="3600" height="3025">'
+                '<rect width="3600" height="3025" fill="#fff"/><rect x="1000" width="1600" height="10" fill="#000"/></svg>')
+            out = compose.render(compose.compose_runner({"tile": "tile"}, d), Path(d) / "x.png", 605, 720)
+            img = Image.open(out).convert("L")
+        self.assertEqual(img.getpixel((604, 360)), 0)
+        for spot in [(0, 360), (604, 10), (300, 0), (300, 719)]:
+            self.assertEqual(img.getpixel(spot), 255)
+
     def test_art_faces_nearest_edge(self):
         self.assertEqual([compose._facing(*p, 100, 58) for p in [(50, 55), (50, 3), (97, 29), (3, 29)]],
                          [0, 180, 270, 90])
