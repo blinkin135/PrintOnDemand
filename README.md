@@ -29,6 +29,7 @@ Seven simple ones (party animals, Valentine's, Easter, Halloween, Thanksgiving, 
 | `python3 -m pod render <slug>` | Makes print files and previews in `build/`. `--name Smith` makes a family version |
 | `python3 -m pod art <slug> <image> --scene scene-a` | Traces a Higgsfield drawing into clean lines (needs `potrace`). `--join` makes the two ends meet |
 | `python3 -m pod scatter <slug> --fillers f_star,f_heart` | Fills the space between a roll's two scenes with small drawings |
+| `python3 -m pod arrange <slug> near.png far.png small.png` | Joins two scenes and a sheet of small drawings into one repeating roll picture |
 | `python3 -m pod check <slug>` | Checks the listing against the rules |
 | `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store. `--update-art` swaps the art in one that isn't approved yet. New drafts offer Economy shipping where Printify allows it; `--economy` turns it on for an existing one |
 | `python3 -m pod status` | Shows where each design is |

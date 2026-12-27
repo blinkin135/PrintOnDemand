@@ -1,6 +1,8 @@
 """Commands: render, check, draft, status, approve, publish, sales. Run `python3 -m pod -h`."""
 import argparse
 import json
+import tempfile
+from pathlib import Path
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date
@@ -91,6 +93,20 @@ def cmd_scatter(a):
     design["scatter"] = scatter(compose.compose_runner(design, ROOT / "designs" / a.slug), a.fillers.split(","))
     (ROOT / "designs" / a.slug / "design.json").write_text(json.dumps(design, indent=2) + "\n")
     print(f"{len(design['scatter'])} small drawings added to {a.slug}")
+
+
+def cmd_arrange(a):
+    """Build a whole roll picture from two scenes and a sheet of small drawings."""
+    from . import trace
+    from .arrange import arrange
+    folder = ROOT / "designs" / a.slug
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tile = Path(tmp) / "tile.png"
+        count = arrange(a.near, a.far, a.sheet, tile, seed=a.seed)
+        trace.trace(tile, folder / "tile.svg")
+    (folder / "design.json").write_text(json.dumps({"tile": "tile"}, indent=2) + "\n")
+    print(f"{a.slug}: two scenes and {count} small drawings joined into one repeating picture")
 
 
 def run_check(slug, product):
@@ -299,6 +315,13 @@ def main():
     s.set_defaults(fn=cmd_scatter)
     s.add_argument("slug")
     s.add_argument("--fillers", required=True, help="comma-separated motifs, such as f_star,f_heart")
+    s = sub.add_parser("arrange", help="build a roll picture from two scenes and a sheet of small drawings")
+    s.set_defaults(fn=cmd_arrange)
+    s.add_argument("slug")
+    s.add_argument("near", help="scene for the near side")
+    s.add_argument("far", help="scene for the far side; it is turned around for you")
+    s.add_argument("sheet", help="12 separate small drawings in 4 columns and 3 rows")
+    s.add_argument("--seed", type=int, default=1, help="change it for a different scatter")
     a = p.parse_args()
     try:
         a.fn(a)

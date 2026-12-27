@@ -77,6 +77,32 @@ class Artwork(unittest.TestCase):
         for s in cli.CONFIG["products"]["paper"]["sizes"]:
             self.assertAlmostEqual(s["width_px"] / s["width_in"], s["height_px"] / s["height_in"], delta=.1)
 
+    def test_arranged_roll_repeats_without_cuts(self):
+        import numpy as np
+        from PIL import ImageDraw
+        from pod.arrange import arrange
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            scene = Image.new("L", (3000, 1280), 255)
+            d = ImageDraw.Draw(scene)
+            d.line((0, 1100, 3000, 1100), fill=0, width=8)
+            for x in (500, 1500, 2300):
+                d.ellipse((x, 700, x + 300, 1096), outline=0, width=8)
+            scene.save(tmp / "s.png")
+            sheet = Image.new("L", (1200, 900), 255)
+            d = ImageDraw.Draw(sheet)
+            for i in range(12):
+                x, y = i % 4 * 300 + 60, i // 4 * 300 + 60
+                d.ellipse((x, y, x + 180, y + 180), outline=0, width=8)
+            sheet.save(tmp / "t.png")
+            self.assertGreater(arrange(tmp / "s.png", tmp / "s.png", tmp / "t.png", tmp / "o.png"), 5)
+            ink = np.array(Image.open(tmp / "o.png")) < 128
+            self.assertAlmostEqual(ink.shape[1] / ink.shape[0], 36 / 30.25, places=2)
+            # The join must look like any other pair of neighboring columns.
+            inside = (ink[:, 1:] != ink[:, :-1]).sum(0).max()
+            self.assertLessEqual((ink[:, 0] != ink[:, -1]).sum(), inside)
+            self.assertTrue(ink[:, 0].any())
+
     def test_unnamed_rolls_have_no_frames(self):
         for slug in ("party-animals", "botanical-mandala"):
             svg = compose.compose_runner(cli.load(slug, "design.json"), cli.ROOT / "designs" / slug)
