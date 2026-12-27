@@ -38,7 +38,7 @@ def call(method, path, body=None):
 def upload(path):
     path = Path(path)
     return call("POST", "uploads/images.json",
-                {"file_name": path.name, "contents": base64.b64encode(path.read_bytes()).decode()})["id"]
+                {"file_name": path.name, "contents": base64.b64encode(path.read_bytes()).decode()})
 
 
 def us_shipping(blueprint, provider):

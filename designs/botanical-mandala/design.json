@@ -1,6 +1,3 @@
 {
-  "scenes": [
-    "scene-a",
-    "scene-b"
-  ]
+  "tile": "tile"
 }

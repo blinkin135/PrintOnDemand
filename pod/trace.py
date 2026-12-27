@@ -9,12 +9,34 @@ import tempfile
 from pathlib import Path
 
 
-def trace(src, dst, threshold=128, speck=12):
+def join_ends(gray):
+    """Tilt a scene very slightly so its ground line leaves at the height it enters."""
+    from PIL import Image
+
+    def ground(x):
+        rows = [y for y in range(gray.height * 6 // 10, gray.height) if gray.getpixel((x, y)) < 128]
+        if not rows or rows[-1] - rows[0] > gray.height * .03:
+            raise ValueError("Each end of the drawing must have exactly one line crossing it: the ground")
+        return (rows[0] + rows[-1]) / 2
+
+    w, h = gray.size
+    inset = 6  # generated lines can stop a few pixels short of the edge
+    gray = gray.crop((inset, 0, w - inset, h)).resize((w, h), Image.LANCZOS)
+    left, right = ground(1), ground(w - 2)
+    slope = (right - left) / w
+    if abs(slope) > .04:
+        raise ValueError("The ground line's two ends are too far apart to join; redraw the scene")
+    return gray.transform((w, h), Image.AFFINE, (1, 0, 0, slope, 1, -slope * w / 2), Image.BICUBIC, fillcolor=255)
+
+
+def trace(src, dst, threshold=128, speck=12, join=False):
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
     if not shutil.which("potrace"):
         raise ValueError("Install the potrace program first: apt-get install -y potrace (or brew install potrace)")
     gray = Image.open(src).convert("L")
+    if join:
+        gray = join_ends(gray)
     hist, total = gray.histogram(), gray.width * gray.height
     with tempfile.TemporaryDirectory() as tmp:
         bitmap = Path(tmp) / "ink.pbm"

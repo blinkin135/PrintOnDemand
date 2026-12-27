@@ -20,16 +20,17 @@ Leave the theme out and it will research three ideas for you.
 
 ## Designs
 
-Seven simple ones (party animals, Valentine's, Easter, Halloween, Thanksgiving, Christmas, New Year's) and two detailed ones for adults (botanical and mandala, folk art Christmas). `family-reunion` and `family-gathering` are the earlier versions, kept for their layouts. Mockups are in `docs/mockups/` and the website preview is in `site/`.
+Seven simple ones (party animals, Valentine's, Easter, Halloween, Thanksgiving, Christmas, New Year's) and two detailed ones for adults (botanical and mandala, folk art Christmas). `family-reunion` and `family-gathering` are the earlier versions, kept for their layouts. The nine current ones are single continuous pictures with no frames; the print repeats every 3 feet. Mockups are in `docs/mockups/` and the website preview is in `site/`.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `python3 -m pod render <slug>` | Makes print files and previews in `build/`. `--name Smith` makes a family version |
-| `python3 -m pod art <slug> <image> --scene scene-a` | Traces a Higgsfield drawing into clean lines (needs `potrace`) |
+| `python3 -m pod art <slug> <image> --scene scene-a` | Traces a Higgsfield drawing into clean lines (needs `potrace`). `--join` makes the two ends meet |
+| `python3 -m pod scatter <slug> --fillers f_star,f_heart` | Fills the space between a roll's two scenes with small drawings |
 | `python3 -m pod check <slug>` | Checks the listing against the rules |
-| `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store |
+| `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store. `--update-art` swaps the art in one that isn't approved yet |
 | `python3 -m pod status` | Shows where each design is |
 | `python3 -m pod approve <slug> --sample-ok` | Records that you checked a sample |
 | `python3 -m pod publish <slug> --confirm <slug>` | Puts it on sale in the live shop |

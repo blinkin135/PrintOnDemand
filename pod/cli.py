@@ -53,13 +53,14 @@ def files_for(slug, product, name=None):
 
 def cmd_render(a):
     design, jobs = load(a.slug, "design.json"), {}
-    if ("scenes" in design) != (product_of(a).get("layout") == "runner"):
-        sys.exit(f"{a.slug} isn't laid out for {a.product}. Rolls need \"scenes\"; tablecloths need \"motifs\".")
+    roll = "scenes" in design or "tile" in design
+    if roll != (product_of(a).get("layout") == "runner"):
+        sys.exit(f"{a.slug} isn't laid out for {a.product}. Rolls need \"scenes\" or \"tile\"; tablecloths need \"motifs\".")
     for s in product_of(a)["sizes"]:
         path = files_for(a.slug, a.product, a.name)[s["variant_id"]]
         if path in jobs:
             continue
-        svg = (compose.compose_runner(design, ROOT / "designs" / a.slug, a.name) if "scenes" in design
+        svg = (compose.compose_runner(design, ROOT / "designs" / a.slug, a.name) if roll
                else compose.compose(design, s["width_in"], s["height_in"], a.name))
         jobs[path.with_name(path.stem + "-preview.png")] = (
             svg, round(s["width_in"] * 25), round(s["height_in"] * 25))
@@ -76,10 +77,20 @@ def cmd_art(a):
     from . import trace
     svg = ROOT / "designs" / a.slug / f"{a.scene}.svg"
     svg.parent.mkdir(parents=True, exist_ok=True)
-    info = trace.trace(a.image, svg)
+    info = trace.trace(a.image, svg, join=a.join)
     if info["gray"] > .08:
         print("Warning: lots of gray in this drawing. Check for shading that tracing has thrown away.")
     print(f"{svg.relative_to(ROOT)}  {svg.stat().st_size / 1e6:.1f} MB")
+
+
+def cmd_scatter(a):
+    """Fill the empty space between a roll's two scenes with small drawings."""
+    from .scatter import scatter
+    design = load(a.slug, "design.json")
+    design.pop("scatter", None)
+    design["scatter"] = scatter(compose.compose_runner(design, ROOT / "designs" / a.slug), a.fillers.split(","))
+    (ROOT / "designs" / a.slug / "design.json").write_text(json.dumps(design, indent=2) + "\n")
+    print(f"{len(design['scatter'])} small drawings added to {a.slug}")
 
 
 def run_check(slug, product):
@@ -92,6 +103,35 @@ def cmd_check(a):
     sys.exit(bool(problems))
 
 
+def placed(upload):
+    # An update that leaves out name, type or size is accepted but saved with no image
+    return {"id": upload["id"], "name": upload["file_name"], "type": upload["mime_type"],
+            "height": upload["height"], "width": upload["width"], "x": .5, "y": .5, "scale": 1, "angle": 0}
+
+
+def print_areas(files):
+    uploads = {f: printify.upload(f) for f in set(files.values())}
+    return [{"variant_ids": [v], "placeholders": [{"position": "front", "images": [placed(uploads[f])]}]}
+            for v, f in files.items()]
+
+
+def update_art(slug, product_name, product_id, shop_id):
+    """Swap the art in an existing draft, keeping its price and id."""
+    path = f"shops/{shop_id}/products/{product_id}.json"
+    product = printify.call("GET", path)
+    if product.get("external"):
+        sys.exit("That product is already in a sales channel; not changing it.")
+    areas = print_areas(files_for(slug, product_name))
+    # Printify wants every variant covered, including sizes we don't sell
+    areas[0]["variant_ids"] += [v["id"] for v in product["variants"]
+                                if not any(v["id"] in a["variant_ids"] for a in areas)]
+    printify.call("PUT", path, {"print_areas": areas})
+    want = {i["id"] for a in areas for i in a["placeholders"][0]["images"]}
+    saved = [[i["id"] for i in a["placeholders"][0]["images"]] for a in printify.call("GET", path)["print_areas"]]
+    if not all(s and set(s) <= want for s in saved):
+        sys.exit(f"Printify didn't keep the art in {product_id}. Don't use this draft until it's fixed.")
+
+
 def create(slug, product_name, shop_id):
     """Create an unpublished product, then price it from the real cost Printify returns."""
     spec = CONFIG["products"][product_name]
@@ -100,14 +140,11 @@ def create(slug, product_name, shop_id):
         if not f.exists():
             sys.exit(f"Run `python3 -m pod render {slug} --product {product_name}` first ({f.name} is missing)")
     ship = printify.us_shipping(spec["blueprint_id"], spec["print_provider_id"])
-    uploads = {f: printify.upload(f) for f in set(files.values())}
-    images = {v: uploads[f] for v, f in files.items()}
     product = printify.call("POST", f"shops/{shop_id}/products.json", {
         "title": listing["title"], "description": listing["description"], "tags": listing["tags"],
         "blueprint_id": spec["blueprint_id"], "print_provider_id": spec["print_provider_id"],
         "variants": [{"id": v, "price": 19999, "is_enabled": True} for v in files],
-        "print_areas": [{"variant_ids": [v], "placeholders": [{"position": "front", "images": [
-            {"id": images[v], "x": .5, "y": .5, "scale": 1, "angle": 0}]}]} for v in files]})
+        "print_areas": print_areas(files)})
     costs = {v["id"]: v["cost"] for v in product["variants"] if v["id"] in files}
     f, prices = CONFIG["etsy_fees"], {}
     for s in spec["sizes"]:
@@ -128,8 +165,16 @@ def cmd_draft(a):
     problems = run_check(a.slug, a.product)
     if problems:
         sys.exit("Listing fails the rules:\n" + "\n".join(problems))
-    if old := state_of(a.slug, a.product).get("draft_product_id"):
-        sys.exit(f"Draft {old} already exists. Delete it in Printify and remove draft_product_id to redo it.")
+    state = state_of(a.slug, a.product)
+    if old := state.get("draft_product_id"):
+        if not a.update_art:
+            sys.exit(f"Draft {old} already exists. Add --update-art to put the current art in it.")
+        if state.get("approved") or state.get("published"):
+            sys.exit("This art was approved from a sample. Make a new design instead of changing it.")
+        update_art(a.slug, a.product, old, CONFIG["shops"]["staging"])
+        save_state(a.slug, a.product, art_updated=str(date.today()))
+        print(f"Draft {old} now has the current art. Nothing is on sale.")
+        return
     pid, prices = create(a.slug, a.product, CONFIG["shops"]["staging"])
     save_state(a.slug, a.product, draft_product_id=pid, pricing=prices, drafted=str(date.today()))
     print(f"Draft {pid} is in the staging store. Nothing is on sale.")
@@ -209,6 +254,8 @@ def main():
         if name == "render":
             s.add_argument("--name", help="family name for a personalized version")
             s.add_argument("--preview", action="store_true", help="small images only")
+        if name == "draft":
+            s.add_argument("--update-art", action="store_true", help="replace the art in an existing draft")
         if name == "approve":
             s.add_argument("--sample-ok", action="store_true")
             s.add_argument("--wash-ok", action="store_true")
@@ -219,6 +266,11 @@ def main():
     s.add_argument("slug")
     s.add_argument("image")
     s.add_argument("--scene", required=True, help="name to store it under, such as scene-a")
+    s.add_argument("--join", action="store_true", help="make the left and right ends meet, for rolls")
+    s = sub.add_parser("scatter", help="fill the space between a roll's scenes with small drawings")
+    s.set_defaults(fn=cmd_scatter)
+    s.add_argument("slug")
+    s.add_argument("--fillers", required=True, help="comma-separated motifs, such as f_star,f_heart")
     a = p.parse_args()
     try:
         a.fn(a)

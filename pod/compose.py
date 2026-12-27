@@ -143,26 +143,36 @@ def compose(design, width_in, height_in, family_name=None):
 def compose_runner(design, folder, family_name=None):
     """One 36-inch repeat of a paper roll: a scene facing each long side.
 
-    Rolls repeat the same print every 36 inches, so each scene sits in a border that makes
-    the repeat look planned. A design with a "title" also gets a name strip down the middle.
+    Rolls repeat the same print every 36 inches. Scenes run edge to edge with no border, so
+    their left and right ends must join up (`pod art --join`). "tile" is one drawing that
+    already holds both sides. "scatter" fills the space between scenes (`pod scatter`).
+    A design with a "title" keeps the older framed layout with a name strip down the middle.
     """
     length, width = 36.0, 30.25
-    edge, end, gap = .5, .4, .3  # the roll's width can vary by half an inch
-    ph = (width - 2 * edge - gap) / 2
-    named = "title" in design  # only personalized designs give up space for a name strip
-    if named:
-        edge, ph = .6, 12.9
+    named = "title" in design
+    edge, end, ph = (.6, .4, 12.9) if named else (.5, 0, (width - 1) / 2)
     pw = length - 2 * end
     out = []
-    for i, name in enumerate(design["scenes"]):
+
+    def art(name, x, y, w, h, fit):
         text = (Path(folder) / f"{name}.svg").read_text()
         box = re.search(r'viewBox="0 0 (\d+) (\d+)"', text)
         body = text[text.index(">") + 1:text.rindex("</svg>")]
-        panel = (f'<svg x="{end}" y="{width - edge - ph}" width="{pw}" height="{ph}" '
-                 f'viewBox="0 0 {box[1]} {box[2]}" preserveAspectRatio="xMidYMax slice">{body}</svg>'
-                 f'<rect x="{end}" y="{width - edge - ph}" width="{pw}" height="{ph}" fill="none" '
-                 f'stroke="#000" stroke-width="{LINE}"/>')
+        return (f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {box[1]} {box[2]}" '
+                f'preserveAspectRatio="{fit}">{body}</svg>')
+
+    if "tile" in design:
+        out.append(art(design["tile"], 0, 0, length, width, "none"))
+    for i, name in enumerate(design.get("scenes", [])):
+        panel = art(name, end, width - edge - ph, pw, ph, "xMidYMax slice")
+        if named:
+            panel += (f'<rect x="{end}" y="{width - edge - ph}" width="{pw}" height="{ph}" fill="none" '
+                      f'stroke="#000" stroke-width="{LINE}"/>')
         out.append(panel if i == 0 else f'<g transform="rotate(180 {length/2} {width/2})">{panel}</g>')
+    for name, x, y, size, angle in design.get("scatter", []):
+        for shift in (-length, 0, length):  # an item on the join appears at both ends
+            if -size < x + shift < length + size:
+                out.append(_place(name, x + shift, y, size, angle))
     if family_name and not named:
         raise ValueError("This design has no name strip")
     if named:

@@ -35,7 +35,7 @@ class Listing(unittest.TestCase):
 
     def test_paper_listing_passes(self):
         for d in (cli.ROOT / "designs").iterdir():
-            if (d / "scene-a.svg").exists():
+            if {"scenes", "tile"} & cli.load(d.name, "design.json").keys():
                 self.assertEqual(checks.check_listing(cli.listing_for(d.name, "paper")), [], d.name)
 
     def test_only_titled_designs_take_a_name(self):
@@ -76,6 +76,20 @@ class Artwork(unittest.TestCase):
         self.assertEqual(len(set(cli.files_for("family-reunion", "paper").values())), 1)
         for s in cli.CONFIG["products"]["paper"]["sizes"]:
             self.assertAlmostEqual(s["width_px"] / s["width_in"], s["height_px"] / s["height_in"], delta=.1)
+
+    def test_unnamed_rolls_have_no_frames(self):
+        for slug in ("party-animals", "botanical-mandala"):
+            svg = compose.compose_runner(cli.load(slug, "design.json"), cli.ROOT / "designs" / slug)
+            self.assertNotIn('fill="none" stroke="#000" stroke-width', svg)
+
+    def test_joining_levels_the_ground_line(self):
+        from PIL import Image, ImageDraw
+        from pod.trace import join_ends
+        img = Image.new("L", (1000, 400), 255)
+        ImageDraw.Draw(img).line((0, 320, 999, 340), fill=0, width=5)
+        out = join_ends(img)
+        ends = [[y for y in range(400) if out.getpixel((x, y)) < 128] for x in (2, 997)]
+        self.assertAlmostEqual(sum(ends[0]) / len(ends[0]), sum(ends[1]) / len(ends[1]), delta=1.5)
 
     def test_print_background_is_pure_white(self):
         with tempfile.TemporaryDirectory() as d:
