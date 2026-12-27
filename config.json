@@ -1,0 +1,56 @@
+{
+  "shops": {
+    "staging": 21628091,
+    "live": 5916177
+  },
+  "default_product": "polyester",
+  "products": {
+    "polyester": {
+      "blueprint_id": 715,
+      "print_provider_id": 48,
+      "details": "- 100% polyester, soft and light\n- One size: 55 x 55 inches",
+      "sizes": [
+        {
+          "label": "55x55",
+          "variant_id": 75616,
+          "width_in": 55.1,
+          "height_in": 55.1,
+          "width_px": 8550,
+          "height_px": 8550
+        }
+      ]
+    },
+    "cotton": {
+      "blueprint_id": 1624,
+      "print_provider_id": 10,
+      "sizes": [
+        {
+          "label": "58x58",
+          "variant_id": 112701,
+          "width_in": 58,
+          "height_in": 58,
+          "width_px": 9000,
+          "height_px": 9000
+        },
+        {
+          "label": "58x102",
+          "variant_id": 112702,
+          "width_in": 58,
+          "height_in": 102,
+          "width_px": 9000,
+          "height_px": 15600
+        }
+      ],
+      "details": "- 100% cotton twill with hemmed edges\n- Two sizes: 58 x 58 inches and 58 x 102 inches"
+    }
+  },
+  "target_margin": 0.2,
+  "min_profit_on_ad_sale": 0,
+  "etsy_fees": {
+    "transaction_rate": 0.065,
+    "processing_rate": 0.03,
+    "processing_fixed": 25,
+    "listing_fee": 20,
+    "offsite_ads_rate": 0.15
+  }
+}

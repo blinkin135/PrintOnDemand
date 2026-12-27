@@ -1,0 +1,29 @@
+{
+  "cotton": {
+    "draft_product_id": "6b30b1392de5d3d11404fc45",
+    "pricing": {
+      "112701": {
+        "cost": 4862,
+        "shipping": 1249,
+        "price": 8799
+      },
+      "112702": {
+        "cost": 7787,
+        "shipping": 1689,
+        "price": 13599
+      }
+    },
+    "drafted": "2026-12-27"
+  },
+  "polyester": {
+    "draft_product_id": "6b30b1c550dfa24a6e043bc2",
+    "pricing": {
+      "75616": {
+        "cost": 2926,
+        "shipping": 959,
+        "price": 5599
+      }
+    },
+    "drafted": "2026-12-27"
+  }
+}

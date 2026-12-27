@@ -1,0 +1,18 @@
+{
+  "seed": 7,
+  "title": "Gather & Color",
+  "personalized_title": "The {name} Family",
+  "subtitle": "Pick a seat. Grab a color. Make a memory.",
+  "prompts": [
+    "Draw the person on your left",
+    "My favorite family memory",
+    "Design the best dessert ever",
+    "Draw our next adventure",
+    "Today I am thankful for...",
+    "Draw our pets (or a dream pet)",
+    "Everyone sign here!",
+    "Our family superhero"
+  ],
+  "motifs": ["cake", "house", "tree", "pie", "cupcake", "sunflower", "butterfly", "cat", "dog", "basket", "lemonade", "icecream", "balloons", "sun", "guitar", "camera", "pizza", "fish"],
+  "fillers": ["f_star", "f_heart", "f_flower", "f_ring", "f_leaf"]
+}

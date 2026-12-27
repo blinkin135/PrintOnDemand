@@ -1,0 +1,88 @@
+import argparse
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from unittest import mock
+
+from pod import checks, cli, compose, pricing
+
+FEES = cli.CONFIG["etsy_fees"]
+DESIGN = cli.load("family-gathering", "design.json")
+
+
+class Pricing(unittest.TestCase):
+    def test_hits_margin_and_never_loses_on_ads(self):
+        for cost, ship in [(2926, 959), (4862, 1249), (7787, 1689)]:
+            p = pricing.price_for(cost, ship, FEES, .2)
+            self.assertGreaterEqual(pricing.profit(p, cost, ship, FEES), .2 * p)
+            self.assertGreaterEqual(pricing.profit(p, cost, ship, FEES, ads=True), 0)
+            self.assertLess(pricing.profit(p - 100, cost, ship, FEES), .2 * (p - 100))
+
+    def test_fee_arithmetic(self):
+        self.assertEqual(pricing.fees(10000, FEES), 950 + 45)
+
+
+class Listing(unittest.TestCase):
+    def setUp(self):
+        self.good = cli.listing_for("family-gathering", "polyester")
+
+    def test_current_listing_passes(self):
+        self.assertEqual(checks.check_listing(self.good), [])
+        self.assertNotIn("{details}", self.good["description"])
+
+    def test_bad_copy_is_caught(self):
+        for bad in ["Non-toxic fun", "waterproof", "for kids", "Disney style", "Washable and reusable", "handmade"]:
+            listing = self.good | {"description": self.good["description"] + " " + bad}
+            self.assertTrue(checks.check_listing(listing), bad)
+
+    def test_ai_disclosure_required(self):
+        listing = self.good | {"description": self.good["description"].replace("AI", "")}
+        self.assertTrue(checks.check_listing(listing))
+
+    def test_wash_claim_allowed_only_after_test(self):
+        listing = self.good | {"description": self.good["description"] + " Reusable."}
+        self.assertTrue(checks.check_listing(listing))
+        self.assertEqual(checks.check_listing(listing, wash_tested=True), [])
+
+
+class Artwork(unittest.TestCase):
+    def test_every_size_is_valid_and_repeatable(self):
+        for product in cli.CONFIG["products"].values():
+            for s in product["sizes"]:
+                svg = compose.compose(DESIGN, s["width_in"], s["height_in"])
+                ET.fromstring(svg)
+                self.assertEqual(svg, compose.compose(DESIGN, s["width_in"], s["height_in"]))
+                self.assertAlmostEqual(s["width_px"] / s["width_in"], s["height_px"] / s["height_in"], delta=3)
+
+    def test_name_is_escaped_and_unknown_letters_refused(self):
+        self.assertIn("O&apos;Neil &amp; Co".replace("&apos;", "'"), compose.compose(DESIGN, 58, 58, "O'Neil & Co"))
+        with self.assertRaises(ValueError):
+            compose.compose(DESIGN, 58, 58, "\u5c71\u7530")
+
+    def test_art_faces_nearest_edge(self):
+        self.assertEqual([compose._facing(*p, 100, 58) for p in [(50, 55), (50, 3), (97, 29), (3, 29)]],
+                         [0, 180, 270, 90])
+
+
+class PublishGate(unittest.TestCase):
+    def publish(self, state, confirm="family-gathering"):
+        a = argparse.Namespace(slug="family-gathering", product="cotton", confirm=confirm)
+        with mock.patch.object(cli, "state_of", return_value=state), \
+                mock.patch.object(cli, "save_state"), \
+                mock.patch.object(cli.printify, "call", return_value={}) as call:
+            try:
+                cli.cmd_publish(a)
+            except SystemExit:
+                pass
+            return call.called
+
+    def test_only_an_approved_confirmed_design_goes_live(self):
+        ok = {"approved": "2026-01-01", "live_product_id": "x"}
+        self.assertFalse(self.publish({"live_product_id": "x"}))
+        self.assertFalse(self.publish(ok, confirm=""))
+        self.assertFalse(self.publish(ok | {"published": "2026-01-01"}))
+        self.assertTrue(self.publish(ok))
+
+
+if __name__ == "__main__":
+    unittest.main()

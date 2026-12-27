@@ -1,0 +1,39 @@
+# Coloring tablecloths, print on demand
+
+An agent team that designs coloring tablecloths, writes the listings and creates the products in Printify. A person approves each one before it goes on sale.
+
+## Use it
+
+Open this repo in Claude Code and type:
+
+    /coloring-tablecloth retirement party
+
+Leave the theme out and it will research three ideas for you.
+
+| Agent | Job |
+|---|---|
+| trend-scout | Finds themes worth making |
+| line-artist | Draws the art |
+| listing-writer | Writes the title, tags and description |
+| compliance-reviewer | Checks trademarks, claims and Etsy rules |
+| shop-analyst | Reviews sales and suggests what's next |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `python3 -m pod render <slug>` | Makes print files and previews in `build/`. `--name Smith` makes a family version |
+| `python3 -m pod check <slug>` | Checks the listing against the rules |
+| `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store |
+| `python3 -m pod status` | Shows where each design is |
+| `python3 -m pod approve <slug> --sample-ok` | Records that you checked a sample |
+| `python3 -m pod publish <slug> --confirm <slug>` | Puts it on sale in the live shop |
+| `python3 -m pod sales` | Counts units sold |
+
+The default fabric is polyester. Add `--product cotton` to use the other one.
+
+Setup: `pip install -r requirements.txt`. Outside a Claude cloud session, set `PRINTIFY_API_TOKEN`. Stores, fees and margin are in `config.json`.
+
+Not automated yet: putting a buyer's name on an order. Run `render --name` and swap the image on that order by hand.
+
+See [the research](docs/research.md) and [the launch checklist](docs/launch-checklist.md).
