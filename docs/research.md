@@ -2,7 +2,7 @@
 
 ## Verdict
 
-The product already exists and sells, but the plain version is crowded. Compete on personalization and group occasions, not price.
+Lead with paper: Printify's 30 x 72 in matte wrapping paper roll, which covers the top of a standard 6-foot folding table. The product already exists and sells, but the plain version is crowded, so compete on personalization and group occasions. Fabric is a marker-only side option.
 
 ## Competition
 
@@ -51,20 +51,24 @@ Hobbyists report that heat-set crayon can stay on fabric as a keepsake, though u
 
 Crayons grip uncoated paper with some texture. Thin 20 lb paper is the weakest choice; about 80 lb text (120 gsm) or heavier holds up better.
 
-| Route | Paper | Largest size | Cost found | Effort |
+| Route | Paper | Size | Cost delivered in the US | Verdict |
 |---|---|---|---|---|
-| Prodigi, on demand with an API | 170 gsm poster | 40 x 60 in | "From GBP 3" for the smallest; 40 x 60 needs a quote | Low. Prints and ships for you |
-| Printify uncoated poster | Uncoated | 24 x 36 in | $12.32 + $7.39 shipping | None, but too small |
-| Plan printers | 20 lb bond, thin | 36 x 48 in | $1.95-5 a sheet plus shipping | Medium. Not set up for gift orders |
-| Factory paper tablecloths | Your choice | Full table | Often 5,000+ per design | High. Stock and up-front cash |
+| **Printify wrapping paper (SwiftPOD)** | Matte, 90 gsm | 30 x 72 in | $10.47 + $13.49 = $23.96 | **Chosen** |
+| Same, long roll | Matte, 90 gsm | 30 x 180 in | $20.13 + $13.49 = $33.62 | **Chosen** |
+| Prodigi budget poster | Silk, 170 gsm | 40 x 60 in | $23 + $16 = $39 | Smooth finish, bad for crayon |
+| Prodigi matte art paper | Matte, 200 gsm | 40 x 60 in | $50 + $16 = $66 | Too expensive |
+| Printify uncoated poster | Uncoated, 176 gsm | 24 x 36 in | $12.32 + $7.39 = $19.71 | Best surface, but too small |
+| Plan printers | 75 gsm bond | 36 x 48 in | $1.95-5 a sheet plus shipping | Thin, not set up for gifts |
+| Factory paper tablecloths | Your choice | Full table | Often 5,000+ per design | Too much up-front cash |
+
+Prices were read from the Printify and Prodigi accounts on the date above. Printify's roll repeats its print every 36 inches, and the finished width can vary by half an inch. Nothing says whether its matte surface is coated, so crayon needs a sample. It is wrapping paper, with no food-contact information.
 
 Sources: [Prodigi](https://www.prodigi.com/products/prints-and-posters/posters/budget-poster/), [Print My Plans](https://printmyplans.com/pricing/), [Accio](https://www.accio.com/supplier/bulk-paper-tablecloths).
 
-The benchmark is Creative Crayons Workshop: personalized, 36 x 72 in, thin 20 lb paper, $34.99. Thicker paper is a real difference to sell.
-
-Still unknown for Prodigi: the US price and shipping at 40 x 60, whether its surface takes crayon, and how creased or curled it arrives (it ships rolled). A sample answers the last two.
+The benchmark is Creative Crayons Workshop: personalized, 36 x 72 in, thin 20 lb paper, $34.99. Our roll is narrower but a bit heavier, and is priced the same.
 
 ## Rules that shaped the design
 
-- **Etsy and AI (October 22, 2026).** Seller guides report that listings made by bots with no human involvement are banned, AI use must be disclosed, and most listings need one unedited photo of the real item. Guides disagree on whether print-on-demand mockups satisfy the photo rule. Etsy's own page could not be opened from here, so read [Etsy's policy](https://www.etsy.com/legal/creativity) before launch. ([Gelato](https://www.gelato.com/blog/etsy-ai-policy), [Printkk](https://www.printkk.com/blog/articles/etsy-ai-policy))
+- **Etsy and AI (October 22, 2026).** Seller guides report that listings made by bots with no human involvement are banned, AI use must be disclosed, and most listings need one unedited photo of the real item. Guides disagree on whether print-on-demand mockups satisfy the photo rule. Prodigi quotes Etsy as allowing stock mockups authorized by the production partner ([article](https://www.prodigi.com/blog/new-etsy-ai-rules/)). Etsy's own page could not be opened from here, so read [Etsy's policy](https://www.etsy.com/legal/creativity) before launch. ([Gelato](https://www.gelato.com/blog/etsy-ai-policy), [Printkk](https://www.printkk.com/blog/articles/etsy-ai-policy))
 - **Children's products.** In the US, products designed mainly for children 12 and under need third-party testing and a certificate ([CPSC](https://www.cpsc.gov/Business--Manufacturing/Business-Education/Childrens-Products)). The designs and copy are for mixed-age groups, but wording alone doesn't decide it. This isn't legal advice.
+- **Trademark.** The review found THE COLORING TABLE registered for coloring tablecloths, so keep that phrase out of titles and tags.

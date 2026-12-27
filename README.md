@@ -23,7 +23,7 @@ Leave the theme out and it will research three ideas for you.
 | Command | What it does |
 |---|---|
 | `python3 -m pod render <slug>` | Makes print files and previews in `build/`. `--name Smith` makes a family version |
-| `python3 -m pod art <slug> <image>` | Turns a Higgsfield drawing into a 60 x 40 in paper print file (needs `potrace`) |
+| `python3 -m pod art <slug> <image> --scene scene-a` | Traces a Higgsfield drawing into clean lines (needs `potrace`) |
 | `python3 -m pod check <slug>` | Checks the listing against the rules |
 | `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store |
 | `python3 -m pod status` | Shows where each design is |
@@ -31,7 +31,7 @@ Leave the theme out and it will research three ideas for you.
 | `python3 -m pod publish <slug> --confirm <slug>` | Puts it on sale in the live shop |
 | `python3 -m pod sales` | Counts units sold |
 
-The default fabric is polyester. Add `--product cotton` to use the other one.
+The default product is the matte paper roll (30 x 72 and 30 x 180 in). Add `--product polyester` or `--product cotton` for fabric.
 
 Setup: `pip install -r requirements.txt`. Outside a Claude cloud session, set `PRINTIFY_API_TOKEN`. Stores, fees and margin are in `config.json`. `live` is empty until the new Etsy shop is connected in Printify.
 

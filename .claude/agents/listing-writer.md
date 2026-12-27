@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Bash, WebSearch
 
 Write `designs/<slug>/listing.json` with `title`, `tags` and `description`.
 
-Look at the rendered preview first and describe only what is really on it. Use `designs/family-gathering/listing.json` as the format, and keep the literal `{details}` line, which fills in the fabric and sizes.
+Look at the rendered preview first and describe only what is really on it. Use `designs/family-reunion/listing.json` as the format (`family-gathering` for fabric), and keep the literal `{details}` line, which fills in the fabric and sizes.
 
 - Title: up to 140 characters, the main search phrase first.
 - Tags: exactly 13, up to 20 characters each, phrases a buyer would type.

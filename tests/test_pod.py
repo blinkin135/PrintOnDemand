@@ -33,6 +33,9 @@ class Listing(unittest.TestCase):
         self.assertEqual(checks.check_listing(self.good), [])
         self.assertNotIn("{details}", self.good["description"])
 
+    def test_paper_listing_passes(self):
+        self.assertEqual(checks.check_listing(cli.listing_for("family-reunion", "paper")), [])
+
     def test_bad_copy_is_caught(self):
         for bad in ["Non-toxic fun", "waterproof", "for kids", "Disney style", "Washable and reusable", "handmade"]:
             listing = self.good | {"description": self.good["description"] + " " + bad}
@@ -51,11 +54,20 @@ class Listing(unittest.TestCase):
 class Artwork(unittest.TestCase):
     def test_every_size_is_valid_and_repeatable(self):
         for product in cli.CONFIG["products"].values():
+            if product.get("layout") == "runner":
+                continue
             for s in product["sizes"]:
                 svg = compose.compose(DESIGN, s["width_in"], s["height_in"])
                 ET.fromstring(svg)
                 self.assertEqual(svg, compose.compose(DESIGN, s["width_in"], s["height_in"]))
                 self.assertAlmostEqual(s["width_px"] / s["width_in"], s["height_px"] / s["height_in"], delta=3)
+
+    def test_roll_uses_one_shared_file_in_printify_proportions(self):
+        folder = cli.ROOT / "designs" / "family-reunion"
+        ET.fromstring(compose.compose_runner(cli.load("family-reunion", "design.json"), folder, "O'Neil & Co"))
+        self.assertEqual(len(set(cli.files_for("family-reunion", "paper").values())), 1)
+        for s in cli.CONFIG["products"]["paper"]["sizes"]:
+            self.assertAlmostEqual(s["width_px"] / s["width_in"], s["height_px"] / s["height_in"], delta=.1)
 
     def test_print_background_is_pure_white(self):
         with tempfile.TemporaryDirectory() as d:

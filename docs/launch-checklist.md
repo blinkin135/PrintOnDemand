@@ -2,13 +2,17 @@
 
 These steps need a person.
 
-## Before approving a design
+## Before approving a paper design
 
-- [ ] Order a sample of the exact fabric from the draft in Printify.
-- [ ] Color it with washable markers, ordinary markers and crayons. Note which work and whether ink soaks through.
-- [ ] Wash and dry it, then note what comes out. Crayon wax can set in a dryer, so test that last.
-- [ ] Photograph it on a real table, partly colored in. Keep at least one photo unedited.
-- [ ] Approve it: `python3 -m pod approve <slug> --product <fabric> --sample-ok` (add `--wash-ok` only if it really washed clean).
+- [ ] Order the 30 x 72 in matte roll from the draft in Printify.
+- [ ] Color it with crayons, colored pencils and washable markers. Is crayon color strong, or does the wax slide? Do markers soak through?
+- [ ] Measure the width, and check that it lies flat after a few minutes.
+- [ ] Look at faces, hands and edges in the print.
+- [ ] Photograph it on a real 6-foot table, partly colored in. Keep at least one photo unedited.
+- [ ] Update the listing with what you learned. Once real photos are in, drop the line that says the images are digital previews.
+- [ ] Approve it: `python3 -m pod approve <slug> --sample-ok`
+
+For fabric, use washable markers instead, then wash and dry it. Add `--product <fabric>`, and `--wash-ok` only if it really washed clean.
 
 ## After publishing
 
@@ -17,5 +21,5 @@ In the Etsy listing:
 - [ ] Say the item was designed by you with AI help, wherever Etsy asks how it was made.
 - [ ] Check that Printify's print provider is listed as your production partner.
 - [ ] Replace or add to the mockups with your own photos.
-- [ ] Set US shipping to free, because it is already in the price. Turn off or price other countries separately: Printify charges about $24-26 to ship the polyester cloth to Canada or the EU.
+- [ ] Set US shipping to free, because it is already in the price. Start with the US only, since shipping elsewhere costs more.
 - [ ] Read the listing once as a buyer would.

@@ -1,0 +1,6 @@
+{
+  "title": "Gather & Color",
+  "personalized_title": "The {name} Family",
+  "scenes": ["scene-a", "scene-b"],
+  "fillers": ["f_heart", "f_flower"]
+}

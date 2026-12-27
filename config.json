@@ -3,8 +3,34 @@
     "staging": 21628091,
     "live": null
   },
-  "default_product": "polyester",
+  "default_product": "paper",
   "products": {
+    "paper": {
+      "layout": "runner",
+      "blueprint_id": 1367,
+      "print_provider_id": 39,
+      "details": "- Matte 90 gsm paper, heavier than ordinary 75 gsm copy paper, shipped rolled\n- 30 x 72 inches: covers the top of a standard 6-foot folding table\n- 30 x 180 inches: 15 feet, for a long banquet row or two 6-foot tables with paper to spare\n- Covers the tabletop only and doesn't hang over the sides. Width can vary by up to half an inch\n- The artwork repeats every 3 feet, with one scene facing each side of the table",
+      "sizes": [
+        {
+          "label": "30x72",
+          "art": "roll-repeat",
+          "variant_id": 102990,
+          "width_in": 30.25,
+          "height_in": 36,
+          "width_px": 9075,
+          "height_px": 10800
+        },
+        {
+          "label": "30x180",
+          "art": "roll-repeat",
+          "variant_id": 102992,
+          "width_in": 30.25,
+          "height_in": 36,
+          "width_px": 9075,
+          "height_px": 10800
+        }
+      ]
+    },
     "polyester": {
       "blueprint_id": 715,
       "print_provider_id": 48,

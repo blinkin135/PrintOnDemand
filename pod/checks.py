@@ -5,11 +5,11 @@ import re
 BANNED = {
     r"\bnon[- ]?toxic\b": "safety claim with no test behind it",
     r"\bchild[- ]?safe\b|\bsafe for (kids|children|toddlers|babies)\b": "safety claim with no test behind it",
-    r"\bwater[- ]?proof\b|\bstain[- ]?proof\b|\bbleed[- ]?proof\b": "the fabric is plain cotton twill",
+    r"\bwater[- ]?proof\b|\bstain[- ]?proof\b|\bbleed[- ]?proof\b": "none of these materials are",
     r"\bhand[- ]?(made|drawn)\b": "misleading for software-made art and partner printing",
     r"\bages? \d|\bfor (kids|children|toddlers)\b|\b(kids|childrens|children's|toddler) (tablecloth|toy|gift)\b":
         "marketing it mainly to children can make it a children's product (CPSC testing and certificate)",
-    r"\b(disney|pixar|bluey|pokemon|marvel|barbie|paw patrol|lego|crayola|minecraft)\b": "trademark",
+    r"\b(disney|pixar|bluey|pokemon|marvel|barbie|paw patrol|lego|crayola|minecraft|the coloring table)\b": "trademark",
 }
 WASH_CLAIMS = r"\breusable\b|\bwash(es|able)?\b[^.]{0,40}\b(out|again|re-?color)\b|\bcolor (it )?again\b"
 

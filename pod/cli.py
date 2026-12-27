@@ -47,42 +47,39 @@ def money(cents):
 
 def files_for(slug, product, name=None):
     suffix = f"-{name.lower().replace(' ', '-')}" if name else ""
-    return {s["variant_id"]: ROOT / "build" / slug / f"{product}-{s['label']}{suffix}.png"
+    return {s["variant_id"]: ROOT / "build" / slug / f"{product}-{s.get('art', s['label'])}{suffix}.png"
             for s in CONFIG["products"][product]["sizes"]}
 
 
 def cmd_render(a):
-    design, jobs = load(a.slug, "design.json"), []
+    design, jobs = load(a.slug, "design.json"), {}
+    if ("scenes" in design) != (product_of(a).get("layout") == "runner"):
+        sys.exit(f"{a.slug} isn't laid out for {a.product}. Rolls need \"scenes\"; tablecloths need \"motifs\".")
     for s in product_of(a)["sizes"]:
         path = files_for(a.slug, a.product, a.name)[s["variant_id"]]
-        svg = compose.compose(design, s["width_in"], s["height_in"], a.name)
-        jobs.append((svg, path.with_name(path.stem + "-preview.png"), round(s["width_in"] * 20), round(s["height_in"] * 20)))
+        if path in jobs:
+            continue
+        svg = (compose.compose_runner(design, ROOT / "designs" / a.slug, a.name) if "scenes" in design
+               else compose.compose(design, s["width_in"], s["height_in"], a.name))
+        jobs[path.with_name(path.stem + "-preview.png")] = (
+            svg, round(s["width_in"] * 25), round(s["height_in"] * 25))
         if not a.preview:
-            jobs.append((svg, path, s["width_px"], s["height_px"]))
+            jobs[path] = (svg, s["width_px"], s["height_px"])
+    args = [(svg, path, w, h) for path, (svg, w, h) in jobs.items()]
     with ProcessPoolExecutor(max_workers=2) as pool:  # each full-size render needs about 1 GB
-        for path, job in zip(pool.map(compose.render, *zip(*jobs)), jobs):
-            print(f"{path.relative_to(ROOT)}  {job[2]}x{job[3]}  {path.stat().st_size / 1e6:.1f} MB")
+        for path, (_, _, w, h) in zip(pool.map(compose.render, *zip(*args)), args):
+            print(f"{path.relative_to(ROOT)}  {w}x{h}  {path.stat().st_size / 1e6:.1f} MB")
 
 
 def cmd_art(a):
-    """Clean up a generated drawing and make a paper-size print file from it."""
+    """Trace a generated drawing into clean lines and store it with the design."""
     from . import trace
-    w, h = a.width, a.height
-    svg = ROOT / "designs" / a.slug / "art.svg"
+    svg = ROOT / "designs" / a.slug / f"{a.scene}.svg"
     svg.parent.mkdir(parents=True, exist_ok=True)
     info = trace.trace(a.image, svg)
-    iw, ih = info["size"]
-    if abs(iw / ih - w / h) > .02 * w / h:
-        sys.exit(f"The drawing is {iw}x{ih}, which doesn't match {w:g} x {h:g} inches. Generate it in that shape.")
     if info["gray"] > .08:
         print("Warning: lots of gray in this drawing. Check for shading that tracing has thrown away.")
-    text = svg.read_text()
-    out = ROOT / "build" / a.slug / f"paper-{w:g}x{h:g}.png"
-    jobs = [(text, out, round(w * 150), round(h * 150)),
-            (text, out.with_name(out.stem + "-preview.png"), round(w * 25), round(h * 25))]
-    with ProcessPoolExecutor(max_workers=2) as pool:
-        for path, job in zip(pool.map(compose.render, *zip(*jobs)), jobs):
-            print(f"{path.relative_to(ROOT)}  {job[2]}x{job[3]}  {path.stat().st_size / 1e6:.1f} MB")
+    print(f"{svg.relative_to(ROOT)}  {svg.stat().st_size / 1e6:.1f} MB")
 
 
 def run_check(slug, product):
@@ -103,7 +100,8 @@ def create(slug, product_name, shop_id):
         if not f.exists():
             sys.exit(f"Run `python3 -m pod render {slug} --product {product_name}` first ({f.name} is missing)")
     ship = printify.us_shipping(spec["blueprint_id"], spec["print_provider_id"])
-    images = {v: printify.upload(f) for v, f in files.items()}
+    uploads = {f: printify.upload(f) for f in set(files.values())}
+    images = {v: uploads[f] for v, f in files.items()}
     product = printify.call("POST", f"shops/{shop_id}/products.json", {
         "title": listing["title"], "description": listing["description"], "tags": listing["tags"],
         "blueprint_id": spec["blueprint_id"], "print_provider_id": spec["print_provider_id"],
@@ -216,12 +214,11 @@ def main():
             s.add_argument("--wash-ok", action="store_true")
         if name == "publish":
             s.add_argument("--confirm", default="")
-    s = sub.add_parser("art", help="turn a generated line drawing into a paper print file")
+    s = sub.add_parser("art", help="trace a generated line drawing into a design")
     s.set_defaults(fn=cmd_art)
     s.add_argument("slug")
     s.add_argument("image")
-    s.add_argument("--width", type=float, default=60)
-    s.add_argument("--height", type=float, default=40)
+    s.add_argument("--scene", required=True, help="name to store it under, such as scene-a")
     a = p.parse_args()
     try:
         a.fn(a)
