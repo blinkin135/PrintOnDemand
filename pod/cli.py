@@ -1,4 +1,4 @@
-"""Commands: render, check, draft, status, approve, publish, sales. Run `python3 -m pod -h`."""
+"""Commands: render, check, draft, status, pick, label, approve, publish, sales. Run `python3 -m pod -h`."""
 import argparse
 import json
 import tempfile
@@ -24,6 +24,65 @@ def load(slug, name, default=None):
 
 def product_of(a):
     return CONFIG["products"][a.product]
+
+
+def lineup():
+    return json.loads((ROOT / "lineup.json").read_text())
+
+
+def codes():
+    """{"2A": (design folder, option name, is it the current pick)}"""
+    return {n + c: (o["design"], o["name"], c == row["pick"])
+            for n, row in lineup().items() for c, o in row["options"].items()}
+
+
+def code_of(slug):
+    return next((c for c, (s, _, _) in codes().items() if s == slug), None)
+
+
+def is_pick(slug, product):
+    """Only the default product of a theme's current pick may be sold."""
+    return product == CONFIG["default_product"] and any(s == slug and pick for s, _, pick in codes().values())
+
+
+def to_slug(text):
+    """Accept a code such as 2A anywhere a design name is expected."""
+    return codes().get(text.upper(), (text,))[0]
+
+
+def draft_title(slug, product):
+    """Picks keep their clean shop title. Every other draft says on its face that it isn't for sale."""
+    title = load(slug, "listing.json")["title"]
+    if is_pick(slug, product):
+        return title
+    code = code_of(slug)
+    return (f"ON DECK {code}, DO NOT PUBLISH: {title}" if code and product == CONFIG["default_product"]
+            else f"OLD, DO NOT PUBLISH: {title}")
+
+
+def label(slug, product):
+    """Make a draft's Printify title match the lineup. Returns the title if it had to change."""
+    pid = state_of(slug, product).get("draft_product_id")
+    if not pid:
+        return None
+    path = f"shops/{CONFIG['shops']['staging']}/products/{pid}.json"
+    before, want = printify.call("GET", path), draft_title(slug, product)
+    if before["title"] == want:
+        return None
+    if before.get("external"):
+        sys.exit(f"{slug} is already in a sales channel; not renaming it.")
+    printify.call("PUT", path, {"title": want})
+    after = printify.call("GET", path)
+    if after["title"] != want:
+        sys.exit(f"Printify didn't keep the new title on {slug}.")
+    if contents(before) != contents(after):
+        sys.exit(f"Renaming {slug} changed its art or prices. Check it before using it.")
+    return want
+
+
+def contents(p):
+    return ([(v["id"], v["price"], v["is_enabled"]) for v in p["variants"]],
+            [[i["id"] for h in a["placeholders"] for i in h["images"]] for a in p["print_areas"]])
 
 
 def state_of(slug, product):
@@ -158,11 +217,7 @@ def offer_economy(product_id, shop_id):
     after = printify.call("GET", path)
     if not after.get("is_economy_shipping_enabled"):
         sys.exit(f"Printify didn't turn on Economy shipping for {product_id}.")
-
-    def rest(p):
-        return ([(v["id"], v["price"], v["is_enabled"]) for v in p["variants"]],
-                [[i["id"] for h in a["placeholders"] for i in h["images"]] for a in p["print_areas"]])
-    if rest(before) != rest(after):
+    if contents(before) != contents(after):
         sys.exit(f"Turning on Economy changed the art or prices in {product_id}. Check it before using it.")
     return True
 
@@ -220,19 +275,63 @@ def cmd_draft(a):
         return
     pid, prices = create(a.slug, a.product, CONFIG["shops"]["staging"])
     save_state(a.slug, a.product, draft_product_id=pid, pricing=prices, drafted=str(date.today()))
+    label(a.slug, a.product)
     print(f"Draft {pid} is in the staging store. Nothing is on sale.")
 
 
+def stage(s):
+    return ("published" if s.get("published") else "approved" if s.get("approved") else
+            "waiting for sample and approval" if s.get("draft_product_id") else "no draft yet")
+
+
 def cmd_status(a):
+    product = CONFIG["default_product"]
+    for heading, want in (("YOUR PICKS", True), ("ON DECK (can't be published)", False)):
+        print(heading)
+        for code, (slug, name, pick) in codes().items():
+            if pick == want:
+                print(f"  {code:4}{name} [{slug}]: {stage(state_of(slug, product)) if pick else 'draft ready' if state_of(slug, product) else 'no draft yet'}")
+    print("OLD OR NOT IN THE LINEUP (can't be published)")
     for d in sorted((ROOT / "designs").iterdir()):
-        if d.is_dir():
-            for product, s in (load(d.name, "state.json", {}) or {"-": {}}).items():
-                stage = ("published" if s.get("published") else "approved" if s.get("approved") else
-                         "waiting for sample and approval" if s.get("draft_product_id") else "in design")
-                print(f"{d.name} ({product}): {stage}")
+        for p, s in load(d.name, "state.json", {}).items():
+            if not code_of(d.name) or p != product:
+                print(f"  {d.name} ({p})")
+
+
+def cmd_label(a):
+    changed = 0
+    for d in sorted((ROOT / "designs").iterdir()):
+        for p in load(d.name, "state.json", {}):
+            if title := label(d.name, p):
+                changed += 1
+                print(f"{d.name} ({p}) -> {title[:70]}")
+    print(f"{changed} titles changed. Printify matches the lineup.")
+
+
+def cmd_pick(a):
+    """Make one option the pick for its theme and put the old one on deck."""
+    product, code = CONFIG["default_product"], code_of(a.slug)
+    if not code:
+        sys.exit(f"{a.slug} isn't in lineup.json.")
+    rows, number, letter = lineup(), code[:-1], code[-1]
+    row = rows[number]
+    old = row["options"][row["pick"]]["design"]
+    if old == a.slug:
+        sys.exit(f"{code} is already the pick.")
+    if state_of(old, product).get("live_product_id"):
+        sys.exit(f"{number}{row['pick']} is already in the live shop. Take it down there first.")
+    if not state_of(a.slug, product).get("draft_product_id"):
+        sys.exit(f"{code} has no draft yet. Run `render {code}` and `draft {code}` first.")
+    was, row["pick"] = number + row["pick"], letter
+    (ROOT / "lineup.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n")
+    for slug in (old, a.slug):
+        label(slug, product)
+    print(f"{row['theme']}: {code} is now the pick and {was} is on deck.")
 
 
 def cmd_approve(a):
+    if not is_pick(a.slug, a.product):
+        sys.exit(f"{code_of(a.slug) or a.slug} isn't one of the current picks. Run `pick` first if the owner wants to switch.")
     if not state_of(a.slug, a.product).get("draft_product_id"):
         sys.exit("Make a draft first.")
     if not a.sample_ok:
@@ -242,6 +341,8 @@ def cmd_approve(a):
 
 
 def cmd_publish(a):
+    if not is_pick(a.slug, a.product):
+        sys.exit(f"{code_of(a.slug) or a.slug} isn't one of the current picks. Run `pick` first if the owner wants to switch.")
     state = state_of(a.slug, a.product)
     problems = run_check(a.slug, a.product)
     if not state.get("approved"):
@@ -250,8 +351,9 @@ def cmd_publish(a):
         problems.append("already published")
     if not CONFIG["shops"]["live"]:
         problems.append("no live shop is set: connect the new Etsy shop in Printify, then put its id in config.json")
-    if a.confirm != a.slug:
-        problems.append(f"repeat the design name: --confirm {a.slug}")
+    # The name and the code have to agree, so one typo can't put the wrong design on sale
+    if a.typed != a.slug or a.confirm.upper() != code_of(a.slug):
+        problems.append("give the design's full name, then its code: publish <name> --confirm <code>")
     if problems:
         sys.exit("Not publishing:\n" + "\n".join(problems))
     shop = CONFIG["shops"]["live"]
@@ -288,10 +390,11 @@ def main():
     p = argparse.ArgumentParser(prog="pod")
     sub = p.add_subparsers(required=True)
     for name, fn in [("render", cmd_render), ("check", cmd_check), ("draft", cmd_draft), ("status", cmd_status),
-                     ("approve", cmd_approve), ("publish", cmd_publish), ("sales", cmd_sales)]:
+                     ("approve", cmd_approve), ("publish", cmd_publish), ("sales", cmd_sales),
+                     ("pick", cmd_pick), ("label", cmd_label)]:
         s = sub.add_parser(name)
         s.set_defaults(fn=fn)
-        if name not in ("status", "sales"):
+        if name not in ("status", "sales", "label"):
             s.add_argument("slug")
             s.add_argument("--product", choices=CONFIG["products"], default=CONFIG["default_product"])
         if name == "render":
@@ -323,6 +426,8 @@ def main():
     s.add_argument("sheet", help="12 separate small drawings in 4 columns and 3 rows")
     s.add_argument("--seed", type=int, default=1, help="change it for a different scatter")
     a = p.parse_args()
+    if hasattr(a, "slug"):
+        a.typed, a.slug = a.slug, to_slug(a.slug)
     try:
         a.fn(a)
     except (printify.PrintifyError, ValueError) as e:

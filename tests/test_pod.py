@@ -59,6 +59,46 @@ class Listing(unittest.TestCase):
         self.assertEqual(checks.check_listing(listing, wash_tested=True), [])
 
 
+class Lineup(unittest.TestCase):
+    def test_every_code_points_to_its_own_design(self):
+        slugs = [s for s, _, _ in cli.codes().values()]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        for s in slugs:
+            self.assertTrue((cli.ROOT / "designs" / s / "listing.json").exists(), s)
+        for row in cli.lineup().values():
+            self.assertIn(row["pick"], row["options"])
+
+    def test_only_picks_have_a_clean_title(self):
+        for slug, _, pick in cli.codes().values():
+            self.assertEqual("DO NOT PUBLISH" in cli.draft_title(slug, "paper"), not pick, slug)
+        self.assertIn("DO NOT PUBLISH", cli.draft_title("family-gathering", "cotton"))
+
+    def test_on_deck_designs_cannot_be_approved_or_published(self):
+        on_deck = next(s for s, _, pick in cli.codes().values() if not pick)
+        a = argparse.Namespace(slug=on_deck, typed=on_deck, product="paper", confirm=cli.code_of(on_deck),
+                               sample_ok=True, wash_ok=False)
+        with mock.patch.object(cli.printify, "call") as call, mock.patch.object(cli, "save_state") as save, \
+                mock.patch.object(cli, "state_of", return_value={"approved": "x", "draft_product_id": "d"}), \
+                mock.patch.dict(cli.CONFIG["shops"], live=1):
+            for command in (cli.cmd_approve, cli.cmd_publish):
+                with self.assertRaisesRegex(SystemExit, "isn't one of the current picks"):
+                    command(a)
+        call.assert_not_called()
+        save.assert_not_called()
+
+    def test_name_and_code_must_agree(self):
+        picks = [(c, s) for c, (s, _, pick) in cli.codes().items() if pick]
+        (code, slug), (other, _) = picks[:2]
+        for typed, confirm in ((slug, other), (code, code), (slug, "")):
+            a = argparse.Namespace(slug=slug, typed=typed, product="paper", confirm=confirm)
+            with mock.patch.object(cli.printify, "call") as call, \
+                    mock.patch.object(cli, "state_of", return_value={"approved": "x"}), \
+                    mock.patch.dict(cli.CONFIG["shops"], live=1):
+                with self.assertRaisesRegex(SystemExit, "full name, then its code"):
+                    cli.cmd_publish(a)
+            call.assert_not_called()
+
+
 class Artwork(unittest.TestCase):
     def test_every_size_is_valid_and_repeatable(self):
         for product in cli.CONFIG["products"].values():
@@ -164,8 +204,8 @@ class Economy(unittest.TestCase):
 
 
 class PublishGate(unittest.TestCase):
-    def publish(self, state, confirm="family-gathering", shop=1):
-        a = argparse.Namespace(slug="family-gathering", product="cotton", confirm=confirm)
+    def publish(self, state, confirm="1A", shop=1):
+        a = argparse.Namespace(slug="hobby-night", typed="hobby-night", product="paper", confirm=confirm)
         with mock.patch.object(cli, "state_of", return_value=state), \
                 mock.patch.object(cli, "save_state"), \
                 mock.patch.dict(cli.CONFIG["shops"], live=shop), \

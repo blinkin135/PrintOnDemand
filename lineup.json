@@ -1,0 +1,200 @@
+{
+  "1": {
+    "theme": "Hobby Night",
+    "pick": "A",
+    "options": {
+      "A": {
+        "design": "hobby-night",
+        "name": "Yarn and Crafts"
+      },
+      "B": {
+        "design": "hobby-night-b",
+        "name": "Garden and Baking"
+      },
+      "C": {
+        "design": "hobby-night-c",
+        "name": "Books, Music and Games"
+      }
+    }
+  },
+  "2": {
+    "theme": "Mahjong Party",
+    "pick": "C",
+    "options": {
+      "A": {
+        "design": "mahjong-party",
+        "name": "Tiles and Peonies"
+      },
+      "B": {
+        "design": "mahjong-party-b",
+        "name": "Lemons and Blank Tiles"
+      },
+      "C": {
+        "design": "mahjong-party-c",
+        "name": "Tea Garden"
+      }
+    }
+  },
+  "3": {
+    "theme": "Nature and Mandala",
+    "pick": "A",
+    "options": {
+      "A": {
+        "design": "botanical-mandala",
+        "name": "Fox and Mandalas"
+      },
+      "B": {
+        "design": "botanical-mandala-b",
+        "name": "Undersea Mandalas"
+      },
+      "C": {
+        "design": "botanical-mandala-c",
+        "name": "Moonlit Garden"
+      }
+    }
+  },
+  "4": {
+    "theme": "Christmas, Detailed",
+    "pick": "C",
+    "options": {
+      "A": {
+        "design": "christmas-folk-art",
+        "name": "Winter Forest"
+      },
+      "B": {
+        "design": "christmas-folk-art-b",
+        "name": "Scandinavian Village"
+      },
+      "C": {
+        "design": "christmas-folk-art-c",
+        "name": "Gingerbread Town and Toys"
+      }
+    }
+  },
+  "5": {
+    "theme": "Birthday and Everyday",
+    "pick": "A",
+    "options": {
+      "A": {
+        "design": "party-animals",
+        "name": "Animal Parade and Dinosaurs"
+      },
+      "B": {
+        "design": "party-animals-b",
+        "name": "Under the Sea"
+      },
+      "C": {
+        "design": "party-animals-c",
+        "name": "Space Party"
+      }
+    }
+  },
+  "6": {
+    "theme": "Valentine's Day",
+    "pick": "C",
+    "options": {
+      "A": {
+        "design": "valentines-day",
+        "name": "Otters and Sweets"
+      },
+      "B": {
+        "design": "valentines-day-b",
+        "name": "Woodland Valentines"
+      },
+      "C": {
+        "design": "valentines-day-c",
+        "name": "Sweet Shop and Cafe"
+      }
+    }
+  },
+  "7": {
+    "theme": "Easter and Spring",
+    "pick": "B",
+    "options": {
+      "A": {
+        "design": "easter-spring",
+        "name": "Bunny and Spring Garden"
+      },
+      "B": {
+        "design": "easter-spring-b",
+        "name": "Egg Hunt"
+      },
+      "C": {
+        "design": "easter-spring-c",
+        "name": "Spring Farm and Bakery"
+      }
+    }
+  },
+  "8": {
+    "theme": "Halloween",
+    "pick": "A",
+    "options": {
+      "A": {
+        "design": "halloween-friendly",
+        "name": "Ghosts and Pumpkins"
+      },
+      "B": {
+        "design": "halloween-friendly-b",
+        "name": "Monsters and Candy"
+      },
+      "C": {
+        "design": "halloween-friendly-c",
+        "name": "Costume Parade"
+      }
+    }
+  },
+  "9": {
+    "theme": "Thanksgiving",
+    "pick": "C",
+    "options": {
+      "A": {
+        "design": "thanksgiving-harvest",
+        "name": "Turkey and Harvest"
+      },
+      "B": {
+        "design": "thanksgiving-harvest-b",
+        "name": "Woodland Feast"
+      },
+      "C": {
+        "design": "thanksgiving-harvest-c",
+        "name": "Turkeys' Day Off"
+      }
+    }
+  },
+  "10": {
+    "theme": "Christmas, Simple",
+    "pick": "B",
+    "options": {
+      "A": {
+        "design": "christmas-santa",
+        "name": "Santa and Gingerbread"
+      },
+      "B": {
+        "design": "christmas-santa-b",
+        "name": "Workshop and Train"
+      },
+      "C": {
+        "design": "christmas-santa-c",
+        "name": "Snow Day"
+      }
+    }
+  },
+  "11": {
+    "theme": "New Year's Eve",
+    "pick": "B",
+    "options": {
+      "A": {
+        "design": "new-year",
+        "name": "Party and Fireworks"
+      },
+      "B": {
+        "design": "new-year-b",
+        "name": "Snacks and Dance Party"
+      },
+      "C": {
+        "design": "new-year-c",
+        "name": "Night Sky and Snow"
+      }
+    }
+  }
+}

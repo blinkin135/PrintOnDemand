@@ -20,7 +20,9 @@ Leave the theme out and it will research three ideas for you.
 
 ## Designs
 
-Seven simple ones (party animals, Valentine's, Easter, Halloween, Thanksgiving, Christmas, New Year's) and two detailed ones for adults (botanical and mandala, folk art Christmas). `family-reunion` and `family-gathering` are the earlier versions, kept for their layouts. The nine current ones are single continuous pictures with no frames; the print repeats every 3 feet. Mockups are in `docs/mockups/` and the website preview is in `site/`.
+There are 11 themes with options A, B and C. `lineup.json` holds every code and the current pick for each theme, and codes such as `2A` work in place of design names. In Printify, a pick has its clean shop title. Everything else starts with "ON DECK 2A, DO NOT PUBLISH" or "OLD, DO NOT PUBLISH", and `approve` and `publish` refuse it.
+
+`family-reunion` and `family-gathering` are the earliest versions, kept for their layouts. The rest are single continuous pictures with no frames; the print repeats every 3 feet. Mockups are in `docs/mockups/` and the website preview is in `site/`.
 
 ## Commands
 
@@ -32,9 +34,11 @@ Seven simple ones (party animals, Valentine's, Easter, Halloween, Thanksgiving, 
 | `python3 -m pod arrange <slug> near.png far.png small.png` | Joins two scenes and a sheet of small drawings into one repeating roll picture |
 | `python3 -m pod check <slug>` | Checks the listing against the rules |
 | `python3 -m pod draft <slug>` | Creates a priced draft in the unconnected Printify store. `--update-art` swaps the art in one that isn't approved yet. New drafts offer Economy shipping where Printify allows it; `--economy` turns it on for an existing one |
-| `python3 -m pod status` | Shows where each design is |
+| `python3 -m pod status` | Shows the picks, what's on deck and where each stands |
+| `python3 -m pod pick 2A` | Makes 2A the pick for its theme, puts the old pick on deck and relabels both drafts in Printify |
+| `python3 -m pod label` | Makes every draft's Printify title match the lineup |
 | `python3 -m pod approve <slug> --sample-ok` | Records that you checked a sample |
-| `python3 -m pod publish <slug> --confirm <slug>` | Puts it on sale in the live shop |
+| `python3 -m pod publish <slug> --confirm <code>` | Puts it on sale in the live shop |
 | `python3 -m pod sales` | Counts units sold |
 
 The default product is the matte paper roll (30 x 72 and 30 x 180 in). Add `--product polyester` or `--product cotton` for fabric.
