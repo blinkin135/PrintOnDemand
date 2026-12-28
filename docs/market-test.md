@@ -21,7 +21,7 @@ Print on demand is the test. Nothing is printed until someone pays, so there is 
 
 1. Order the sample and color on it. If the paper is bad for crayons and pencils, stop here.
 2. Photograph it on a real table.
-3. List the adult designs first: hobby night, mahjong party and botanical. The simple designs wait for the children's product certificate (see `docs/research.md`).
+3. List the adult designs first: hobby-night, mahjong-party-c (tea garden) and botanical-mandala, then christmas-folk-art-c for the holidays. The simple designs (party-animals, valentines-day-c, easter-spring-b, halloween-friendly, thanksgiving-harvest-c, christmas-santa-b, new-year-b) wait for the children's product certificate (see `docs/research.md`).
 4. Run for 8 weeks, or until each listing has about 300 visits. New Etsy shops often turn 0.5-2% of visits into orders ([ListingView](https://listingview.io/blogs/what-is-a-good-conversion-rate-on-etsy-in-2026), [Merchize](https://merchize.com/what-is-a-good-conversion-rate-on-etsy/)), so 300 visits should give roughly 2-6 orders.
 5. Don't count orders from friends and family.
 

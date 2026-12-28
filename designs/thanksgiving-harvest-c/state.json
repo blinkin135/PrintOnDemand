@@ -1,0 +1,18 @@
+{
+  "paper": {
+    "draft_product_id": "6b31b2b88a0f00dcdb0f7b0c",
+    "pricing": {
+      "102990": {
+        "cost": 1047,
+        "shipping": 1349,
+        "price": 3499
+      },
+      "102992": {
+        "cost": 2013,
+        "shipping": 1349,
+        "price": 4899
+      }
+    },
+    "drafted": "2026-12-28"
+  }
+}
