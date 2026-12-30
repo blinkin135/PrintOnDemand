@@ -26,3 +26,10 @@ In the Etsy listing:
 - [ ] Set US shipping: Economy free, and Standard about $5 extra, which is the difference in what Printify charges. If both are free, buyers will pick the faster one and you lose the $5. On Etsy, Printify's Economy shows as "Standard Shipping" and its Standard as "Standard Plus".
 - [ ] Start with the US only. Economy is US-only, and shipping elsewhere costs more.
 - [ ] Read the listing once as a buyer would.
+
+## Before running the ads in `docs/ads/`
+
+- [ ] The sample was checked with colored pencils, since the ads show them in use.
+- [ ] The listing is live, and its price matches the $34.99 in the ad.
+- [ ] Mark the ad as AI-made wherever the ad platform asks. The people, room and coloring aren't real.
+- [ ] Swap in real photos or video of the sample when you have them.
